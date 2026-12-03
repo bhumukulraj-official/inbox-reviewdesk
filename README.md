@@ -1,6 +1,6 @@
 # ReviewDesk - Review Reply Templates
 
-- Provisional development budget: **₹12,000** (single-business MVP); within the owner's ₹2,000–₹50,000 range. Tax treatment is unconfirmed.
+- Provisional development budget: **₹28,000** (bounded pilot MVP); within the ₹25,000–₹35,000 project range. Tax treatment is unconfirmed.
 - Intended buyer: Restaurant Chain, Hotel, Clinic. This describes a target persona, not a verified customer.
 - Build concept: Star-rating templates fill a review reply the operator edits and marks posted. Seeded reviews, no Google publish.
 - Client preview: seeded screens cover the pilot. No model API and no live provider account.

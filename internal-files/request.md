@@ -23,8 +23,8 @@ Star-rating templates fill a review reply the operator edits and marks posted. S
 - **F4:** Mark the reply posted only after the operator confirms. The preview does not call Google.
 
 ## Budget the request would carry
-- Proposed: ₹12,000
-- Same amount in paise for `POST /requests`: 1200000
+- Proposed: ₹28,000
+- Same amount in paise for `POST /requests`: 2800000
 - Currency: INR
 - Flexible: no, until a client negotiates
 - Deadline: not set

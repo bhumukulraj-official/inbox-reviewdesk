@@ -1,6 +1,6 @@
 # Product requirements — ReviewDesk
 
-Status: approved for build. Budget envelope: ₹12,000.
+Status: approved for build. Budget envelope: ₹28,000.
 
 ## Business problem
 Stores receive more reviews than they can answer from a blank box. The original business claims are supplied assumptions, not independently validated market statistics.

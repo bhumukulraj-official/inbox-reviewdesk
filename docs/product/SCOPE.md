@@ -1,6 +1,6 @@
 # Scope and commercial plan — ReviewDesk
 
-**Approved scope and budget.** Price: **₹12,000**. Scope changes need a written change request.
+**Approved scope and budget.** Price: **₹28,000**. Scope changes need a written change request.
 
 ## Included pilot
 1. **F1:** Open one location with a seeded list of reviews (name, stars, text).
@@ -16,11 +16,11 @@ Multi-location scheduling, reputation guarantees, auto-posting without review. A
 ## Provisional development allocation
 | Work package | Amount |
 |---|---:|
-| Brief, prototype and provider feasibility | ₹2,400 |
-| Implement the approved pilot workflow | ₹6,600 |
-| Acceptance tests and defect corrections | ₹1,800 |
-| Deployment instructions and handover | ₹1,200 |
-| **Total** | **₹12,000** |
+| Brief, prototype and provider feasibility | ₹5,600 |
+| Implement the approved pilot workflow | ₹15,400 |
+| Acceptance tests and defect corrections | ₹4,200 |
+| Deployment instructions and handover | ₹2,800 |
+| **Total** | **₹28,000** |
 
 Allocation is illustrative, not a committed invoice breakdown. Taxes, hosting, domains, storage/video, SMS/WhatsApp, telephony, API subscriptions and payment transaction fees are **excluded provisionally and paid directly by the client**. Confirm tax-inclusive/exclusive treatment before issuing a quote. No recurring provider fee is implied to be included in this one-time budget.
 
@@ -31,7 +31,7 @@ Allocation is illustrative, not a committed invoice breakdown. Taxes, hosting, d
 | M2 — reviewable pilot | Demonstrate F1–F4 and failure handling on staging | Owner reviews artifacts and requests in-scope corrections |
 | M3 — handover | Acceptance tests, repository/export, deployment instructions and restore evidence | Named signatory records final acceptance |
 
-Payment proposal (negotiable): 50% ₹6,000 upon accepted quote/agreement; 50% ₹6,000 upon agreed final review gate. Payment rows are separate from technical milestones. Never mark funds received from a user screenshot alone.
+Payment proposal (negotiable): 50% ₹14,000 upon accepted quote/agreement; 50% ₹14,000 upon agreed final review gate. Payment rows are separate from technical milestones. Never mark funds received from a user screenshot alone.
 
 ## Changes, timing and dependencies
 No delivery date is promised without provider approval and samples. Estimate duration after M1. New connectors, extra roles/branches, larger batch sizes or previously excluded promises require written change request with revised price/date; do not absorb them into this budget. Revision count, warranty length, maintenance pricing, cancellation/refund rules and IP transfer terms remain open commercial decisions, not assumed free services.
