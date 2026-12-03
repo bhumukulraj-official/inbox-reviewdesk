@@ -1,37 +1,47 @@
 # Product requirements — ReviewDesk
 
-Status: approved for build. Budget envelope: ₹28,000.
+Status: proposed for client confirmation. Budget envelope: ₹28,000. BRD, per-feature behavior and open decisions: `PILOT_SPEC.md`.
 
-## Business problem
-Stores receive more reviews than they can answer from a blank box. The original business claims are supplied assumptions, not independently validated market statistics.
+## Business need and payer
+
+Local businesses draft review replies in documents and lose track of which replies were actually posted. The buyer is one local-business operator; the buyer pays the studio **₹28,000** and pays hosting directly. Today the operator reads a seeded/exported review list, writes replies by star rating and manually marks items handled. The job is to show one seeded location's reviews unanswered-first, fill/edit a star-rating template and let the operator confirm a posted mark. The buyer can show a repeatable reply queue and an honest record of what was posted outside the app.
 
 ## Users and intended result
-- **Business owner/operator:** Restaurant Chain, Hotel, Clinic; approves settings, outputs and exceptions.
-- **End user/data subject:** the customer, member, applicant, signer or other affected person where the workflow requires one. Exact permissions and consent are confirmed at kickoff; no public signup by default.
+
+- **Operator:** the only human role. Loads the seed, reviews unanswered-first items, edits templates/replies and marks posted/unposted with confirmation.
+- **Worker/service:** orders reviews and fills template variables; cannot publish, mark posted or change templates.
+- **Anonymous/public:** no access. See `PILOT_SPEC.md` for the permission matrix.
 
 ## Pilot functional requirements
-1. **F1:** Open one location with a seeded list of reviews (name, stars, text).
-2. **F2:** List reviews with unanswered items first.
-3. **F3:** Apply the saved template for that star rating, filling reviewer name and business name. The operator edits the text.
-4. **F4:** Mark the reply posted only after the operator confirms. The preview does not call Google.
+
+1. **F1:** Open one seeded, client-approved location's reviews with stable IDs and source labelling.
+2. **F2:** Show a deterministic unanswered-first list with approved answered status and tie rules.
+3. **F3:** Fill and edit a versioned template for the review's star rating using only approved variables.
+4. **F4:** Let the operator confirm a posted mark, optionally with external reference, and reverse it with audit. No Google publishing.
 
 ## Main user journey
-The operator opens the seeded preview, completes one case on screen, checks the result, and confirms it in history. A failed save or export stays visible for retry. The preview calls no language, speech, vision, or image model.
 
-Domain lifecycle proposal: `inbox → templated → edited → marked_posted`.
+The operator loads the approved seed and works the unanswered-first queue. The app fills the rating template, the operator edits the reply and saves it. After posting outside the app, the operator confirms the posted mark with an optional reference. Unposting is audited. The app never claims to publish to Google.
+
+Domain lifecycle proposal: `received → unanswered_or_answered → drafted → posted_or_unposted`.
 
 ## Acceptance and success evidence
-- Demonstrate F1–F4 using client-approved synthetic fixtures and retain sanitized evidence in the handover checklist.
-- Validate one normal case, one invalid input, one permission failure and one provider failure before go-live. See TESTING_STRATEGY.md for feature-specific checks.
-- No unsupported claims of accuracy, legal/tax compliance, saved costs, revenue uplift or production performance. Agree numeric targets using a real representative pilot dataset before acceptance.
-- For asynchronous actions, show queued/failed/retry state rather than an incorrect success message. No silent data loss or duplicate external action on a retried input.
+
+- Demonstrate F1–F4 using the pass/fail cases in `../engineering/TESTING_STRATEGY.md`; retain sanitized evidence in the handover checklist.
+- Prove seed idempotency, unanswered-first ordering/ties, rating-template variables, exact reply edits and posted/unposted audit.
+- Prove no Google/API request occurs and worker/anonymous cannot mark posted or access another operator's data.
+- No live review sync, auto-posting, sentiment model, review gating or Google publishing claim. Agree numeric targets using the approved seed before acceptance.
 
 ## Dependencies and launch constraints
-- The preview does not publish to Google.
-- Templates are text the operator saved. Do not promise a ranking change.
+
+- The client supplies template variables per rating, seed source, ordering/ties, posted semantics and retention (`PILOT_SPEC.md` §3).
+- One operator, one seeded location, one review fixture, one template set and one production environment.
+- “Posted” is an operator-confirmed external action, not an app/API result. No Google API, live review sync or auto-posting.
 
 ## Non-functional baseline
-Use HTTPS, server-side secrets, least-privileged operator access, input limits and audit trails for important writes. UI must expose empty/loading/error states, keyboard-accessible controls and mobile-readable primary screens where a web UI is included. Baseline workload is one business and the explicit limits above, not an unlimited multi-tenant SaaS. Availability, response-time and recovery SLAs are not sold at this price.
+
+Use HTTPS, server-side secrets, least-privileged operator access, input limits and audit trails for important writes. UI must expose empty/loading/error states, keyboard-accessible controls and mobile-readable review/reply screens. Baseline workload is one seeded location, not a reputation platform. Availability, response-time and recovery SLAs are not sold at this price.
 
 ## Decisions required before build
-Confirm actual client, user roles, permission matrix, sample inputs, provider eligibility, allowed data processing region, consent/retention policy, expected volume and acceptance signatory. Confirm whether original claims deferred by SCOPE.md need a separately priced phase.
+
+See `PILOT_SPEC.md` §3. RD-04 is resolved as operator-confirmed external posting, subject to client sign-off. RD-01 through RD-03 and RD-05 are unresolved build/acceptance blockers; RD-06 is a commercial gate.

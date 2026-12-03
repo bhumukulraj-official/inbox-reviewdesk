@@ -28,8 +28,12 @@ Quote line items on the studio API use rupees.
 Multi-location scheduling, reputation guarantees, auto-posting without review. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification.
 
 ## Still open before a quote is sent
-- Tax inclusive or exclusive
-- Revisions included
-- Whether a contract signature is required
-- Quote valid-until date
-- Warranty, support, cancellation and IP terms
+
+| Item | Owner | Status | Due gate / build impact |
+|---|---|---|---|
+| RD-01 star-rating template variables/empty behavior/versions | Client operator | Open — blocker | M1; blocks replies |
+| RD-02 seed source/fixture ownership/labelling | Client operator | Open — blocker | M1; blocks seed |
+| RD-03 unanswered-first ordering/ties/filters/answered definition | Client operator | Open — blocker | M1; blocks queue |
+| RD-05 reply edit/version limits/retention/fixtures/acceptance signatory | Client owner | Open — blocker | M2/M3; blocks acceptance |
+| RD-04 posted/unposted semantics, external reference and confirmation/audit | Client operator | Resolved for this pilot, client sign-off required | Operator confirms external action; no Google publish |
+| RD-06 tax inclusive/exclusive, revisions, contract signature, quote validity, warranty, support, cancellation and IP | Studio lead + Client owner | Open — commercial gate | Blocks quote/contract |

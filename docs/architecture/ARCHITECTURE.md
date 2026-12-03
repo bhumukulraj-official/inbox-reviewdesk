@@ -1,39 +1,48 @@
 # Architecture — ReviewDesk
 
-Status: approved minimal design. No source code, migrations or runtime behavior is claimed to exist.
+Status: proposed minimal design for the ₹28,000 bounded seeded pilot. No source code, migrations or runtime behavior is claimed to exist. Decision records are in `adr/`.
 
 ## Deployment shape and modules
-**Next.js full-stack application with server-side domain modules.** Prefer one deployable business backend to keep the ₹28,000 envelope realistic. Preview stack: `Next.js, PostgreSQL`. Select maintained supported versions during implementation. Build the client preview without a language, speech, vision, or image model. Seeded data must be enough to click through F1–F4 without a provider account.
 
-Modules: identity/configuration → review, response, approval → provider adapters → audit/error handling. UI requests pass through server-side validation and domain permissions before database writes or provider calls. For a worker-only tool, configuration uses an operator-only file/environment, not unnecessary registration screens.
+**One Next.js full-stack application with server-side domain modules.** Modules: operator identity → approved review seed → deterministic unanswered-first ordering → star-rating template fill/edit → operator-confirmed posted/unposted mark → audit. Every mutation passes server-side validation and operator-scope authorization. No Google connector, sentiment model, auto-posting or review-gating module exists.
 
-Data flow: authorized input → validation/limits → persist minimal record → apply domain logic → human review where required → authorized external action/export → persisted outcome. Slow external operations use a bounded job table/worker where necessary. Start with cron or Postgres-backed job records; add Redis/BullMQ only if workflow concurrency/retry demands justify the extra service (the workflow-builder idea may warrant it after measurement).
+Data flow: approved seed fixture → reviews → deterministic ordering → rating template/version → operator reply edit → posted confirmation. All operations are synchronous and idempotent by seed/reply version. Posted is an operator assertion about an external action, not an app/API result.
 
-## Conceptual data model
-- `Review(providerReviewId,rating,text)`
-- `Response(reviewId,body,status)`
-- `Approval(responseId,actorId,time)`
-- Add stable IDs, created/updated timestamps and owner/business scope to persisted entities; keep personal fields only when required.
-- Job/Event when asynchronous: id, sourceEventId (unique per provider), entityId, state, attempts, nextAttemptAt and sanitized lastError. Replaying the same event must not duplicate an external effect.
-- AuditEntry: actor, action, resource, timestamp, outcome; redact tokens and sensitive bodies.
+## Conceptual data model and access
 
-Storage proposal: **PostgreSQL for business records and job/event state**. Objects are private by default and referenced by key; downloads require authorized expiring links. DB foreign keys and indexes are to be implemented after entity/volume approval, not presumed present. Enforce relationship ownership and unique provider IDs. Store financial values as integer paise with currency; choose exact decimal arithmetic for rates/quantities, and define rounding before invoice/royalty/calorie-independent calculations.
+- `Review(id,businessId,seedReviewId,locationLabel,rating,authorLabel,text,reviewedAt,status)` — Operator read/import; Worker read; unique business + seed review ID.
+- `ReplyTemplate(id,businessId,rating,version,body,variables,status,approvedBy)` — Operator read/write/approve; Worker read.
+- `ReplyDraft(id,reviewId,templateId,templateVersion,text,editedBy,version,createdAt)` — Operator read/write; Worker create fill. Unique review + version.
+- `PostedMark(id,replyDraftId,status,externalReference,postedAt,actor,reason,createdAt)` — Operator read/create/reverse; Worker read.
+- `AuditEntry(actor,action,resource,timestamp,outcome)` — Operator read; service append.
+
+All entities carry stable IDs, business scope and created/updated timestamps. Replies retain template/review versions. Posted marks are append-only. Exact constraints/retention are implemented after RD-01 to RD-05 close.
 
 ## State flow and invariants
-`inbox → templated → edited → marked_posted`
 
-Reject actions that do not apply to the current state; use a version/transaction guard on competing mutations. A failed provider action preserves retryable state and visible failure evidence. Finished/approved financial or contractual outputs are versioned rather than silently overwritten. No public publication or irreversible write is triggered merely by displaying a preview.
+`received → unanswered_or_answered → drafted → posted_or_unposted`
+
+- Seed import creates `received`; duplicate seed IDs return the existing review.
+- Ordering classifies `unanswered_or_answered` from the approved posted/answered state; it does not call Google.
+- Template fill creates `drafted`; operator edits create a new reply version and preserve prior drafts.
+- Operator confirmation: `drafted → posted_or_unposted` with `posted`; unpost reverses with reason and audit. Posted does not mean published by the app.
+- Re-seeding the same review/list version is idempotent; a new seed version preserves prior reply/posted evidence.
+
+Reject invalid transitions and stale versions. A failed save/mark leaves the prior state unchanged and visible for retry.
 
 ## Security and privacy model
-- Default single-business scope. Every resource query checks ownership/membership; role checking alone is insufficient. Explicitly public pages expose only publishable fields.
-- Operator authentication: use one maintained auth mechanism with secure sessions/CSRF protection as applicable. If worker-only, restrict OS/service account and configuration access instead. No phone OTP requirement without a real user need.
-- Store secrets on the server/environment; encrypt long-lived provider tokens and rotate on handover. HTTPS; never ship a service key to browser JavaScript.
-- Validate file type/size and identifiers; sanitize rendered rich text; parameterize DB access; rate-limit public entry points; avoid private-network URL fetching and revalidate redirects/DNS for any URL ingestion.
-- Validate provider webhook signature over the required raw payload; reject stale/replayed events when supported; persist before acknowledging when reliable processing requires it.
-- Use test data before production. Agree retention/deletion, access logs, backup retention and third-party processing consent with the client. Do not put original client screenshots/data in public portfolios.
+
+- Single-operator scope. Every review, template, draft and posted-mark query checks operator ownership; anonymous access is denied.
+- Use one maintained operator auth mechanism with secure sessions. Worker may order/fill but cannot mark posted or change templates.
+- Validate seed schema, ratings, template variables, reply text and posted versions; parameterize database access. Escape rendered review/reply text.
+- Record audit for seed import, template edits, reply edits, posted/unposted and denied attempts. Keep review/reply data out of logs/public URLs.
+- Use synthetic/client-approved reviews until any later live integration is separately approved. Agree retention/backup and offboarding before real reviews.
 
 ## Product-specific safety / design decisions
-- The preview does not publish to Google.
-- Templates are text the operator saved. Do not promise a ranking change.
 
-These are proposed guardrails, not signed ADRs. Full OpenAPI, database DDL, exhaustive state diagrams and vendor-specific code contracts are intentionally deferred until approved scope/provider access.
+- Seed data is labelled synthetic/client-approved, not live Google content.
+- Unanswered-first ordering and ties are deterministic and versioned.
+- Posted is an operator-confirmed external action with audit; the app never claims to publish.
+- No auto-reply, sentiment model, review gating or Google API call occurs.
+
+These decisions are recorded with Status, Context, Decision and Consequences in `adr/`.
