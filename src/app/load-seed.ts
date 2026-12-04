@@ -1,21 +1,20 @@
 "use server";
 
-// "Load seed" server action (prompt 20; F1; G3): the fixture is read from
-// the configured server-side path (SEED_REVIEW_PATH) — never from a
+// "Load seed" server action (prompt 20; F1; G3; hardened in prompt 33):
+// the fixture is read from the configured server-side path
+// (SEED_REVIEW_PATH) through the bounded seed reader — never from a
 // request-supplied path and never uploaded from the browser. The action
 // authorises through importSeed (operator-only), maps validation errors to
 // a typed result for the UI, and logs counts only — never review text
 // (G12). Same-origin is enforced explicitly on top of Next's built-in
 // server-action origin check (prompt 15, fail-closed).
-import { readFileSync } from "node:fs";
-import path from "node:path";
-
 import { headers } from "next/headers";
 
 import { assertSameOrigin } from "@/domain/auth/csrf";
 import { AuthorizationError } from "@/domain/auth/guard";
 import { getSessionActor } from "@/domain/auth/session";
 import { SeedFixtureError, importSeed } from "@/domain/seed/import";
+import { readSeedFile, SeedFileError } from "@/domain/seed/read";
 import { getDb } from "@/lib/db";
 import { resolveRequestId } from "@/lib/http";
 import { createLogger } from "@/lib/logger";
@@ -46,11 +45,11 @@ export async function loadSeed(): Promise<LoadSeedResult> {
     const actor = await getSessionActor();
     const fixturePath = process.env.SEED_REVIEW_PATH ?? "fixtures/seed-reviews.synthetic.json";
     // The fixture path is server configuration (SEED_REVIEW_PATH), not
-    // request input; turbopackIgnore keeps the tracer from pulling the
-    // whole project into the server bundle for a dynamic read.
-    const raw: unknown = JSON.parse(
-      readFileSync(/* turbopackIgnore: true */ path.resolve(fixturePath), "utf8"),
-    );
+    // request input. The reader validates the path, rejects symlinks and
+    // oversize files, and caps the read; turbopackIgnore keeps the tracer
+    // from pulling the whole project into the server bundle.
+    const text = readSeedFile(/* turbopackIgnore: true */ fixturePath, process.cwd());
+    const raw: unknown = JSON.parse(text);
     const maxReviews = Number.parseInt(process.env.SEED_REVIEW_COUNT ?? "500", 10);
 
     const result = await importSeed(getDb(), actor, raw, { maxReviews });
@@ -73,6 +72,11 @@ export async function loadSeed(): Promise<LoadSeedResult> {
     if (error instanceof SeedFixtureError) {
       logger.warn("seed_fixture_rejected", { errorCount: error.errors.length });
       return { ok: false, errors: error.errors };
+    }
+    if (error instanceof SeedFileError) {
+      // The reader's error carries a code only — never a path or content.
+      logger.warn("seed_file_rejected", { code: error.code });
+      return { ok: false, errors: [GENERIC_FAILURE] };
     }
     if (error instanceof AuthorizationError) {
       logger.warn("seed_import_denied", { status: error.status });

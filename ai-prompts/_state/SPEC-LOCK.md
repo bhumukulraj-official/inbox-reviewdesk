@@ -59,6 +59,7 @@ TypeScript strict · Next.js (App Router, full-stack) · PostgreSQL · Prisma (o
 4. **RD-01+G7 templates:** `authorLabel`+`businessName` variables; empty variable rejects fill; no template editing UI. *(delegated)*
 5. **RD-04+G6 posted:** ADR-004 as written; edit-after-posted blocked until unposted. *(delegated)*
 6. **RD-05+G8+G11:** version cap constant 10; retention days not approved → no auto-deletion; export not built; erasure via one-off approved script. *(delegated)*
+   - export not built, owner choice (prompt 33: G8 never approved in writing; no export code, route or storage dependency exists)
 7. **Signatory/G10/G12/hosting:** signatory stays a human (open at M3); English UI, UTC storage, `Asia/Kolkata` display; review text sensitive; hosting is client-owned — local dev stack used here. *(delegated)*
 
 ## Remaining human gates (cannot be delegated away)
