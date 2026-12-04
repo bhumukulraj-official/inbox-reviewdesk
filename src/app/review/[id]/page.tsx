@@ -8,9 +8,11 @@ import { notFound } from "next/navigation";
 
 import { requireCapability } from "@/domain/auth/guard";
 import { getSessionActor } from "@/domain/auth/session";
+import { readPostedState } from "@/domain/posted/marks";
 import { readReplyEditorState } from "@/domain/reply/draft";
 import { getDb } from "@/lib/db";
 
+import { PostedPanel } from "./posted-panel";
 import { ReplyEditor } from "./reply-editor";
 
 export const dynamic = "force-dynamic";
@@ -20,8 +22,10 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
   const actor = await getSessionActor();
   requireCapability(actor, "read_reviews");
   let state;
+  let posted;
   try {
     state = await readReplyEditorState(getDb(), actor, id);
+    posted = await readPostedState(getDb(), actor, id);
   } catch {
     // Denials and missing rows both surface as "not found" — no oracle
     // for other operators' review ids (X-SEC1).
@@ -34,6 +38,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
       </p>
       <h1>{state.review.seedReviewId}</h1>
       <ReplyEditor state={state} />
+      <PostedPanel state={posted} draftVersion={state.latestDraft?.version ?? null} />
     </main>
   );
 }
