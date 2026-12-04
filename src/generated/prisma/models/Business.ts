@@ -171,6 +171,7 @@ export type BusinessWhereInput = {
   drafts?: Prisma.ReplyDraftListRelationFilter
   postedMarks?: Prisma.PostedMarkListRelationFilter
   auditEntries?: Prisma.AuditEntryListRelationFilter
+  operatorAccount?: Prisma.XOR<Prisma.OperatorAccountNullableScalarRelationFilter, Prisma.OperatorAccountWhereInput> | null
 }
 
 export type BusinessOrderByWithRelationInput = {
@@ -182,6 +183,7 @@ export type BusinessOrderByWithRelationInput = {
   drafts?: Prisma.ReplyDraftOrderByRelationAggregateInput
   postedMarks?: Prisma.PostedMarkOrderByRelationAggregateInput
   auditEntries?: Prisma.AuditEntryOrderByRelationAggregateInput
+  operatorAccount?: Prisma.OperatorAccountOrderByWithRelationInput
 }
 
 export type BusinessWhereUniqueInput = Prisma.AtLeast<{
@@ -196,6 +198,7 @@ export type BusinessWhereUniqueInput = Prisma.AtLeast<{
   drafts?: Prisma.ReplyDraftListRelationFilter
   postedMarks?: Prisma.PostedMarkListRelationFilter
   auditEntries?: Prisma.AuditEntryListRelationFilter
+  operatorAccount?: Prisma.XOR<Prisma.OperatorAccountNullableScalarRelationFilter, Prisma.OperatorAccountWhereInput> | null
 }, "id" | "name">
 
 export type BusinessOrderByWithAggregationInput = {
@@ -225,6 +228,7 @@ export type BusinessCreateInput = {
   drafts?: Prisma.ReplyDraftCreateNestedManyWithoutBusinessInput
   postedMarks?: Prisma.PostedMarkCreateNestedManyWithoutBusinessInput
   auditEntries?: Prisma.AuditEntryCreateNestedManyWithoutBusinessInput
+  operatorAccount?: Prisma.OperatorAccountCreateNestedOneWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateInput = {
@@ -236,6 +240,7 @@ export type BusinessUncheckedCreateInput = {
   drafts?: Prisma.ReplyDraftUncheckedCreateNestedManyWithoutBusinessInput
   postedMarks?: Prisma.PostedMarkUncheckedCreateNestedManyWithoutBusinessInput
   auditEntries?: Prisma.AuditEntryUncheckedCreateNestedManyWithoutBusinessInput
+  operatorAccount?: Prisma.OperatorAccountUncheckedCreateNestedOneWithoutBusinessInput
 }
 
 export type BusinessUpdateInput = {
@@ -247,6 +252,7 @@ export type BusinessUpdateInput = {
   drafts?: Prisma.ReplyDraftUpdateManyWithoutBusinessNestedInput
   postedMarks?: Prisma.PostedMarkUpdateManyWithoutBusinessNestedInput
   auditEntries?: Prisma.AuditEntryUpdateManyWithoutBusinessNestedInput
+  operatorAccount?: Prisma.OperatorAccountUpdateOneWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateInput = {
@@ -258,6 +264,7 @@ export type BusinessUncheckedUpdateInput = {
   drafts?: Prisma.ReplyDraftUncheckedUpdateManyWithoutBusinessNestedInput
   postedMarks?: Prisma.PostedMarkUncheckedUpdateManyWithoutBusinessNestedInput
   auditEntries?: Prisma.AuditEntryUncheckedUpdateManyWithoutBusinessNestedInput
+  operatorAccount?: Prisma.OperatorAccountUncheckedUpdateOneWithoutBusinessNestedInput
 }
 
 export type BusinessCreateManyInput = {
@@ -307,6 +314,20 @@ export type StringFieldUpdateOperationsInput = {
 
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
+}
+
+export type BusinessCreateNestedOneWithoutOperatorAccountInput = {
+  create?: Prisma.XOR<Prisma.BusinessCreateWithoutOperatorAccountInput, Prisma.BusinessUncheckedCreateWithoutOperatorAccountInput>
+  connectOrCreate?: Prisma.BusinessCreateOrConnectWithoutOperatorAccountInput
+  connect?: Prisma.BusinessWhereUniqueInput
+}
+
+export type BusinessUpdateOneRequiredWithoutOperatorAccountNestedInput = {
+  create?: Prisma.XOR<Prisma.BusinessCreateWithoutOperatorAccountInput, Prisma.BusinessUncheckedCreateWithoutOperatorAccountInput>
+  connectOrCreate?: Prisma.BusinessCreateOrConnectWithoutOperatorAccountInput
+  upsert?: Prisma.BusinessUpsertWithoutOperatorAccountInput
+  connect?: Prisma.BusinessWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BusinessUpdateToOneWithWhereWithoutOperatorAccountInput, Prisma.BusinessUpdateWithoutOperatorAccountInput>, Prisma.BusinessUncheckedUpdateWithoutOperatorAccountInput>
 }
 
 export type BusinessCreateNestedOneWithoutReviewsInput = {
@@ -379,6 +400,66 @@ export type BusinessUpdateOneRequiredWithoutAuditEntriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BusinessUpdateToOneWithWhereWithoutAuditEntriesInput, Prisma.BusinessUpdateWithoutAuditEntriesInput>, Prisma.BusinessUncheckedUpdateWithoutAuditEntriesInput>
 }
 
+export type BusinessCreateWithoutOperatorAccountInput = {
+  id: string
+  name: string
+  createdAt?: Date | string
+  reviews?: Prisma.ReviewCreateNestedManyWithoutBusinessInput
+  templates?: Prisma.ReplyTemplateCreateNestedManyWithoutBusinessInput
+  drafts?: Prisma.ReplyDraftCreateNestedManyWithoutBusinessInput
+  postedMarks?: Prisma.PostedMarkCreateNestedManyWithoutBusinessInput
+  auditEntries?: Prisma.AuditEntryCreateNestedManyWithoutBusinessInput
+}
+
+export type BusinessUncheckedCreateWithoutOperatorAccountInput = {
+  id: string
+  name: string
+  createdAt?: Date | string
+  reviews?: Prisma.ReviewUncheckedCreateNestedManyWithoutBusinessInput
+  templates?: Prisma.ReplyTemplateUncheckedCreateNestedManyWithoutBusinessInput
+  drafts?: Prisma.ReplyDraftUncheckedCreateNestedManyWithoutBusinessInput
+  postedMarks?: Prisma.PostedMarkUncheckedCreateNestedManyWithoutBusinessInput
+  auditEntries?: Prisma.AuditEntryUncheckedCreateNestedManyWithoutBusinessInput
+}
+
+export type BusinessCreateOrConnectWithoutOperatorAccountInput = {
+  where: Prisma.BusinessWhereUniqueInput
+  create: Prisma.XOR<Prisma.BusinessCreateWithoutOperatorAccountInput, Prisma.BusinessUncheckedCreateWithoutOperatorAccountInput>
+}
+
+export type BusinessUpsertWithoutOperatorAccountInput = {
+  update: Prisma.XOR<Prisma.BusinessUpdateWithoutOperatorAccountInput, Prisma.BusinessUncheckedUpdateWithoutOperatorAccountInput>
+  create: Prisma.XOR<Prisma.BusinessCreateWithoutOperatorAccountInput, Prisma.BusinessUncheckedCreateWithoutOperatorAccountInput>
+  where?: Prisma.BusinessWhereInput
+}
+
+export type BusinessUpdateToOneWithWhereWithoutOperatorAccountInput = {
+  where?: Prisma.BusinessWhereInput
+  data: Prisma.XOR<Prisma.BusinessUpdateWithoutOperatorAccountInput, Prisma.BusinessUncheckedUpdateWithoutOperatorAccountInput>
+}
+
+export type BusinessUpdateWithoutOperatorAccountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviews?: Prisma.ReviewUpdateManyWithoutBusinessNestedInput
+  templates?: Prisma.ReplyTemplateUpdateManyWithoutBusinessNestedInput
+  drafts?: Prisma.ReplyDraftUpdateManyWithoutBusinessNestedInput
+  postedMarks?: Prisma.PostedMarkUpdateManyWithoutBusinessNestedInput
+  auditEntries?: Prisma.AuditEntryUpdateManyWithoutBusinessNestedInput
+}
+
+export type BusinessUncheckedUpdateWithoutOperatorAccountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reviews?: Prisma.ReviewUncheckedUpdateManyWithoutBusinessNestedInput
+  templates?: Prisma.ReplyTemplateUncheckedUpdateManyWithoutBusinessNestedInput
+  drafts?: Prisma.ReplyDraftUncheckedUpdateManyWithoutBusinessNestedInput
+  postedMarks?: Prisma.PostedMarkUncheckedUpdateManyWithoutBusinessNestedInput
+  auditEntries?: Prisma.AuditEntryUncheckedUpdateManyWithoutBusinessNestedInput
+}
+
 export type BusinessCreateWithoutReviewsInput = {
   id: string
   name: string
@@ -387,6 +468,7 @@ export type BusinessCreateWithoutReviewsInput = {
   drafts?: Prisma.ReplyDraftCreateNestedManyWithoutBusinessInput
   postedMarks?: Prisma.PostedMarkCreateNestedManyWithoutBusinessInput
   auditEntries?: Prisma.AuditEntryCreateNestedManyWithoutBusinessInput
+  operatorAccount?: Prisma.OperatorAccountCreateNestedOneWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutReviewsInput = {
@@ -397,6 +479,7 @@ export type BusinessUncheckedCreateWithoutReviewsInput = {
   drafts?: Prisma.ReplyDraftUncheckedCreateNestedManyWithoutBusinessInput
   postedMarks?: Prisma.PostedMarkUncheckedCreateNestedManyWithoutBusinessInput
   auditEntries?: Prisma.AuditEntryUncheckedCreateNestedManyWithoutBusinessInput
+  operatorAccount?: Prisma.OperatorAccountUncheckedCreateNestedOneWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutReviewsInput = {
@@ -423,6 +506,7 @@ export type BusinessUpdateWithoutReviewsInput = {
   drafts?: Prisma.ReplyDraftUpdateManyWithoutBusinessNestedInput
   postedMarks?: Prisma.PostedMarkUpdateManyWithoutBusinessNestedInput
   auditEntries?: Prisma.AuditEntryUpdateManyWithoutBusinessNestedInput
+  operatorAccount?: Prisma.OperatorAccountUpdateOneWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutReviewsInput = {
@@ -433,6 +517,7 @@ export type BusinessUncheckedUpdateWithoutReviewsInput = {
   drafts?: Prisma.ReplyDraftUncheckedUpdateManyWithoutBusinessNestedInput
   postedMarks?: Prisma.PostedMarkUncheckedUpdateManyWithoutBusinessNestedInput
   auditEntries?: Prisma.AuditEntryUncheckedUpdateManyWithoutBusinessNestedInput
+  operatorAccount?: Prisma.OperatorAccountUncheckedUpdateOneWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutTemplatesInput = {
@@ -443,6 +528,7 @@ export type BusinessCreateWithoutTemplatesInput = {
   drafts?: Prisma.ReplyDraftCreateNestedManyWithoutBusinessInput
   postedMarks?: Prisma.PostedMarkCreateNestedManyWithoutBusinessInput
   auditEntries?: Prisma.AuditEntryCreateNestedManyWithoutBusinessInput
+  operatorAccount?: Prisma.OperatorAccountCreateNestedOneWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutTemplatesInput = {
@@ -453,6 +539,7 @@ export type BusinessUncheckedCreateWithoutTemplatesInput = {
   drafts?: Prisma.ReplyDraftUncheckedCreateNestedManyWithoutBusinessInput
   postedMarks?: Prisma.PostedMarkUncheckedCreateNestedManyWithoutBusinessInput
   auditEntries?: Prisma.AuditEntryUncheckedCreateNestedManyWithoutBusinessInput
+  operatorAccount?: Prisma.OperatorAccountUncheckedCreateNestedOneWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutTemplatesInput = {
@@ -479,6 +566,7 @@ export type BusinessUpdateWithoutTemplatesInput = {
   drafts?: Prisma.ReplyDraftUpdateManyWithoutBusinessNestedInput
   postedMarks?: Prisma.PostedMarkUpdateManyWithoutBusinessNestedInput
   auditEntries?: Prisma.AuditEntryUpdateManyWithoutBusinessNestedInput
+  operatorAccount?: Prisma.OperatorAccountUpdateOneWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutTemplatesInput = {
@@ -489,6 +577,7 @@ export type BusinessUncheckedUpdateWithoutTemplatesInput = {
   drafts?: Prisma.ReplyDraftUncheckedUpdateManyWithoutBusinessNestedInput
   postedMarks?: Prisma.PostedMarkUncheckedUpdateManyWithoutBusinessNestedInput
   auditEntries?: Prisma.AuditEntryUncheckedUpdateManyWithoutBusinessNestedInput
+  operatorAccount?: Prisma.OperatorAccountUncheckedUpdateOneWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutDraftsInput = {
@@ -499,6 +588,7 @@ export type BusinessCreateWithoutDraftsInput = {
   templates?: Prisma.ReplyTemplateCreateNestedManyWithoutBusinessInput
   postedMarks?: Prisma.PostedMarkCreateNestedManyWithoutBusinessInput
   auditEntries?: Prisma.AuditEntryCreateNestedManyWithoutBusinessInput
+  operatorAccount?: Prisma.OperatorAccountCreateNestedOneWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutDraftsInput = {
@@ -509,6 +599,7 @@ export type BusinessUncheckedCreateWithoutDraftsInput = {
   templates?: Prisma.ReplyTemplateUncheckedCreateNestedManyWithoutBusinessInput
   postedMarks?: Prisma.PostedMarkUncheckedCreateNestedManyWithoutBusinessInput
   auditEntries?: Prisma.AuditEntryUncheckedCreateNestedManyWithoutBusinessInput
+  operatorAccount?: Prisma.OperatorAccountUncheckedCreateNestedOneWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutDraftsInput = {
@@ -535,6 +626,7 @@ export type BusinessUpdateWithoutDraftsInput = {
   templates?: Prisma.ReplyTemplateUpdateManyWithoutBusinessNestedInput
   postedMarks?: Prisma.PostedMarkUpdateManyWithoutBusinessNestedInput
   auditEntries?: Prisma.AuditEntryUpdateManyWithoutBusinessNestedInput
+  operatorAccount?: Prisma.OperatorAccountUpdateOneWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutDraftsInput = {
@@ -545,6 +637,7 @@ export type BusinessUncheckedUpdateWithoutDraftsInput = {
   templates?: Prisma.ReplyTemplateUncheckedUpdateManyWithoutBusinessNestedInput
   postedMarks?: Prisma.PostedMarkUncheckedUpdateManyWithoutBusinessNestedInput
   auditEntries?: Prisma.AuditEntryUncheckedUpdateManyWithoutBusinessNestedInput
+  operatorAccount?: Prisma.OperatorAccountUncheckedUpdateOneWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutPostedMarksInput = {
@@ -555,6 +648,7 @@ export type BusinessCreateWithoutPostedMarksInput = {
   templates?: Prisma.ReplyTemplateCreateNestedManyWithoutBusinessInput
   drafts?: Prisma.ReplyDraftCreateNestedManyWithoutBusinessInput
   auditEntries?: Prisma.AuditEntryCreateNestedManyWithoutBusinessInput
+  operatorAccount?: Prisma.OperatorAccountCreateNestedOneWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutPostedMarksInput = {
@@ -565,6 +659,7 @@ export type BusinessUncheckedCreateWithoutPostedMarksInput = {
   templates?: Prisma.ReplyTemplateUncheckedCreateNestedManyWithoutBusinessInput
   drafts?: Prisma.ReplyDraftUncheckedCreateNestedManyWithoutBusinessInput
   auditEntries?: Prisma.AuditEntryUncheckedCreateNestedManyWithoutBusinessInput
+  operatorAccount?: Prisma.OperatorAccountUncheckedCreateNestedOneWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutPostedMarksInput = {
@@ -591,6 +686,7 @@ export type BusinessUpdateWithoutPostedMarksInput = {
   templates?: Prisma.ReplyTemplateUpdateManyWithoutBusinessNestedInput
   drafts?: Prisma.ReplyDraftUpdateManyWithoutBusinessNestedInput
   auditEntries?: Prisma.AuditEntryUpdateManyWithoutBusinessNestedInput
+  operatorAccount?: Prisma.OperatorAccountUpdateOneWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutPostedMarksInput = {
@@ -601,6 +697,7 @@ export type BusinessUncheckedUpdateWithoutPostedMarksInput = {
   templates?: Prisma.ReplyTemplateUncheckedUpdateManyWithoutBusinessNestedInput
   drafts?: Prisma.ReplyDraftUncheckedUpdateManyWithoutBusinessNestedInput
   auditEntries?: Prisma.AuditEntryUncheckedUpdateManyWithoutBusinessNestedInput
+  operatorAccount?: Prisma.OperatorAccountUncheckedUpdateOneWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutAuditEntriesInput = {
@@ -611,6 +708,7 @@ export type BusinessCreateWithoutAuditEntriesInput = {
   templates?: Prisma.ReplyTemplateCreateNestedManyWithoutBusinessInput
   drafts?: Prisma.ReplyDraftCreateNestedManyWithoutBusinessInput
   postedMarks?: Prisma.PostedMarkCreateNestedManyWithoutBusinessInput
+  operatorAccount?: Prisma.OperatorAccountCreateNestedOneWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutAuditEntriesInput = {
@@ -621,6 +719,7 @@ export type BusinessUncheckedCreateWithoutAuditEntriesInput = {
   templates?: Prisma.ReplyTemplateUncheckedCreateNestedManyWithoutBusinessInput
   drafts?: Prisma.ReplyDraftUncheckedCreateNestedManyWithoutBusinessInput
   postedMarks?: Prisma.PostedMarkUncheckedCreateNestedManyWithoutBusinessInput
+  operatorAccount?: Prisma.OperatorAccountUncheckedCreateNestedOneWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutAuditEntriesInput = {
@@ -647,6 +746,7 @@ export type BusinessUpdateWithoutAuditEntriesInput = {
   templates?: Prisma.ReplyTemplateUpdateManyWithoutBusinessNestedInput
   drafts?: Prisma.ReplyDraftUpdateManyWithoutBusinessNestedInput
   postedMarks?: Prisma.PostedMarkUpdateManyWithoutBusinessNestedInput
+  operatorAccount?: Prisma.OperatorAccountUpdateOneWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutAuditEntriesInput = {
@@ -657,6 +757,7 @@ export type BusinessUncheckedUpdateWithoutAuditEntriesInput = {
   templates?: Prisma.ReplyTemplateUncheckedUpdateManyWithoutBusinessNestedInput
   drafts?: Prisma.ReplyDraftUncheckedUpdateManyWithoutBusinessNestedInput
   postedMarks?: Prisma.PostedMarkUncheckedUpdateManyWithoutBusinessNestedInput
+  operatorAccount?: Prisma.OperatorAccountUncheckedUpdateOneWithoutBusinessNestedInput
 }
 
 
@@ -735,6 +836,7 @@ export type BusinessSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   drafts?: boolean | Prisma.Business$draftsArgs<ExtArgs>
   postedMarks?: boolean | Prisma.Business$postedMarksArgs<ExtArgs>
   auditEntries?: boolean | Prisma.Business$auditEntriesArgs<ExtArgs>
+  operatorAccount?: boolean | Prisma.Business$operatorAccountArgs<ExtArgs>
   _count?: boolean | Prisma.BusinessCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["business"]>
 
@@ -763,6 +865,7 @@ export type BusinessInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   drafts?: boolean | Prisma.Business$draftsArgs<ExtArgs>
   postedMarks?: boolean | Prisma.Business$postedMarksArgs<ExtArgs>
   auditEntries?: boolean | Prisma.Business$auditEntriesArgs<ExtArgs>
+  operatorAccount?: boolean | Prisma.Business$operatorAccountArgs<ExtArgs>
   _count?: boolean | Prisma.BusinessCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BusinessIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -776,6 +879,7 @@ export type $BusinessPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     drafts: Prisma.$ReplyDraftPayload<ExtArgs>[]
     postedMarks: Prisma.$PostedMarkPayload<ExtArgs>[]
     auditEntries: Prisma.$AuditEntryPayload<ExtArgs>[]
+    operatorAccount: Prisma.$OperatorAccountPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1180,6 +1284,7 @@ export interface Prisma__BusinessClient<T, Null = never, ExtArgs extends runtime
   drafts<T extends Prisma.Business$draftsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$draftsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReplyDraftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   postedMarks<T extends Prisma.Business$postedMarksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$postedMarksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PostedMarkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditEntries<T extends Prisma.Business$auditEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$auditEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  operatorAccount<T extends Prisma.Business$operatorAccountArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$operatorAccountArgs<ExtArgs>>): Prisma.Prisma__OperatorAccountClient<runtime.Types.Result.GetResult<Prisma.$OperatorAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1722,6 +1827,25 @@ export type Business$auditEntriesArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.AuditEntryScalarFieldEnum | Prisma.AuditEntryScalarFieldEnum[]
+}
+
+/**
+ * Business.operatorAccount
+ */
+export type Business$operatorAccountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OperatorAccount
+   */
+  select?: Prisma.OperatorAccountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OperatorAccount
+   */
+  omit?: Prisma.OperatorAccountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OperatorAccountInclude<ExtArgs> | null
+  where?: Prisma.OperatorAccountWhereInput
 }
 
 /**

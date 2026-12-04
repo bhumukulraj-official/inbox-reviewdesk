@@ -225,11 +225,7 @@ describe("secret-scan guard", () => {
     const dir = initRepo();
     write(dir, "src/seed/queue.ts", "export const cap = 500;\n");
     const base = commit(dir, "chore: base");
-    write(
-      dir,
-      "src/seed/queue.ts",
-      `export const cap = 500;\nconst k = '${fakeAwsKeyId}';\n`,
-    );
+    write(dir, "src/seed/queue.ts", `export const cap = 500;\nconst k = '${fakeAwsKeyId}';\n`);
     const head = commit(dir, "feat: bad line");
     const result = runGuard(dir, "secret-scan.mjs", base, head);
     expect(result.status).toBe(1);

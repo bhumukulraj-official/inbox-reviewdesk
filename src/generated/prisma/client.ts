@@ -47,6 +47,11 @@ export { Prisma }
  */
 export type Business = Prisma.BusinessModel
 /**
+ * Model OperatorAccount
+ * 
+ */
+export type OperatorAccount = Prisma.OperatorAccountModel
+/**
  * Model Review
  * 
  */

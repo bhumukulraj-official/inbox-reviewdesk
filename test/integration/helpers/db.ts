@@ -20,6 +20,6 @@ export function testClient(): PrismaClient {
 // is the separately reviewed retention path (prompt 39, G11) — never this.
 export async function truncateAll(prisma: PrismaClient): Promise<void> {
   await prisma.$executeRawUnsafe(
-    'TRUNCATE "audit_entry", "posted_mark", "reply_draft", "reply_template", "review", "business" CASCADE;',
+    'TRUNCATE "audit_entry", "posted_mark", "reply_draft", "reply_template", "review", "operator_account", "business" CASCADE;',
   );
 }

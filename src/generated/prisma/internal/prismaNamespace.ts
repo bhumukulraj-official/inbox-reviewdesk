@@ -398,6 +398,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   Business: 'Business',
+  OperatorAccount: 'OperatorAccount',
   Review: 'Review',
   ReplyTemplate: 'ReplyTemplate',
   ReplyDraft: 'ReplyDraft',
@@ -418,7 +419,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "business" | "review" | "replyTemplate" | "replyDraft" | "postedMark" | "auditEntry"
+    modelProps: "business" | "operatorAccount" | "review" | "replyTemplate" | "replyDraft" | "postedMark" | "auditEntry"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -493,6 +494,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.BusinessCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.BusinessCountAggregateOutputType> | number
+        }
+      }
+    }
+    OperatorAccount: {
+      payload: Prisma.$OperatorAccountPayload<ExtArgs>
+      fields: Prisma.OperatorAccountFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OperatorAccountFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatorAccountPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OperatorAccountFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatorAccountPayload>
+        }
+        findFirst: {
+          args: Prisma.OperatorAccountFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatorAccountPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OperatorAccountFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatorAccountPayload>
+        }
+        findMany: {
+          args: Prisma.OperatorAccountFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatorAccountPayload>[]
+        }
+        create: {
+          args: Prisma.OperatorAccountCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatorAccountPayload>
+        }
+        createMany: {
+          args: Prisma.OperatorAccountCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OperatorAccountCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatorAccountPayload>[]
+        }
+        delete: {
+          args: Prisma.OperatorAccountDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatorAccountPayload>
+        }
+        update: {
+          args: Prisma.OperatorAccountUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatorAccountPayload>
+        }
+        deleteMany: {
+          args: Prisma.OperatorAccountDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OperatorAccountUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OperatorAccountUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatorAccountPayload>[]
+        }
+        upsert: {
+          args: Prisma.OperatorAccountUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OperatorAccountPayload>
+        }
+        aggregate: {
+          args: Prisma.OperatorAccountAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOperatorAccount>
+        }
+        groupBy: {
+          args: Prisma.OperatorAccountGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OperatorAccountGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OperatorAccountCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OperatorAccountCountAggregateOutputType> | number
         }
       }
     }
@@ -914,6 +989,18 @@ export const BusinessScalarFieldEnum = {
 export type BusinessScalarFieldEnum = (typeof BusinessScalarFieldEnum)[keyof typeof BusinessScalarFieldEnum]
 
 
+export const OperatorAccountScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  email: 'email',
+  passwordHash: 'passwordHash',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OperatorAccountScalarFieldEnum = (typeof OperatorAccountScalarFieldEnum)[keyof typeof OperatorAccountScalarFieldEnum]
+
+
 export const ReviewScalarFieldEnum = {
   id: 'id',
   businessId: 'businessId',
@@ -1285,6 +1372,7 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   business?: Prisma.BusinessOmit
+  operatorAccount?: Prisma.OperatorAccountOmit
   review?: Prisma.ReviewOmit
   replyTemplate?: Prisma.ReplyTemplateOmit
   replyDraft?: Prisma.ReplyDraftOmit

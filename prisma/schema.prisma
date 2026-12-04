@@ -49,13 +49,28 @@ model Business {
   name      String   @unique @db.VarChar(200)
   createdAt DateTime @default(now()) @db.Timestamptz
 
-  reviews      Review[]
-  templates    ReplyTemplate[]
-  drafts       ReplyDraft[]
-  postedMarks  PostedMark[]
-  auditEntries AuditEntry[]
+  reviews         Review[]
+  templates       ReplyTemplate[]
+  drafts          ReplyDraft[]
+  postedMarks     PostedMark[]
+  auditEntries    AuditEntry[]
+  operatorAccount OperatorAccount?
 
   @@map("business")
+}
+
+// Single operator account per business (ADR-003; G1: provisioned by a
+// one-off script — no signup route exists).
+model OperatorAccount {
+  id           String   @id @db.Uuid
+  businessId   String   @unique @db.Uuid
+  business     Business @relation(fields: [businessId], references: [id])
+  email        String   @unique @db.VarChar(200)
+  passwordHash String   @db.VarChar(255)
+  createdAt    DateTime @default(now()) @db.Timestamptz
+  updatedAt    DateTime @default(now()) @updatedAt @db.Timestamptz
+
+  @@map("operator_account")
 }
 
 model Review {

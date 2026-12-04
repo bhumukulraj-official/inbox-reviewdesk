@@ -52,6 +52,7 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Business: 'Business',
+  OperatorAccount: 'OperatorAccount',
   Review: 'Review',
   ReplyTemplate: 'ReplyTemplate',
   ReplyDraft: 'ReplyDraft',
@@ -82,6 +83,18 @@ export const BusinessScalarFieldEnum = {
 } as const
 
 export type BusinessScalarFieldEnum = (typeof BusinessScalarFieldEnum)[keyof typeof BusinessScalarFieldEnum]
+
+
+export const OperatorAccountScalarFieldEnum = {
+  id: 'id',
+  businessId: 'businessId',
+  email: 'email',
+  passwordHash: 'passwordHash',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OperatorAccountScalarFieldEnum = (typeof OperatorAccountScalarFieldEnum)[keyof typeof OperatorAccountScalarFieldEnum]
 
 
 export const ReviewScalarFieldEnum = {

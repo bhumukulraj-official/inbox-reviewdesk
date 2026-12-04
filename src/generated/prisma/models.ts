@@ -9,6 +9,7 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/Business'
+export type * from './models/OperatorAccount'
 export type * from './models/Review'
 export type * from './models/ReplyTemplate'
 export type * from './models/ReplyDraft'
