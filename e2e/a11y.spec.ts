@@ -34,6 +34,16 @@ test("login page has no axe violations", async ({ page }) => {
 test("queue, detail and posted dialogs have no axe violations", async ({ page }) => {
   test.skip(OPERATOR_PASSWORD === "", "SMOKE_PASSWORD not set — provision the dev operator");
   await login(page);
+  // Load defensively: the seed load is idempotent (an already-loaded
+  // fixture reports unchanged), so the scan always runs against a
+  // populated, hydrated queue.
+  await page.getByRole("button", { name: "Load seed" }).click();
+  await page
+    .getByText(/Seed loaded —/)
+    .waitFor({ timeout: 30000 })
+    .catch(() => {
+      /* a replay may already have loaded; the row check below decides */
+    });
   await page.getByRole("link", { name: "Open reply" }).first().waitFor({ timeout: 30000 });
   await expectNoViolations(page, "queue");
 
@@ -45,7 +55,14 @@ test("queue, detail and posted dialogs have no axe violations", async ({ page })
   const fillBtn = page.getByRole("button", { name: "Fill from template" });
   if ((await fillBtn.count()) > 0) {
     await fillBtn.click();
-    await page.getByRole("textbox", { name: "Reply text" }).waitFor({ timeout: 20000 });
+    // The fill creates the draft server-side; poll for the editor
+    // instead of waiting once (the re-render can lag the click — a
+    // one-shot waitFor would race it).
+    await expect
+      .poll(() => page.getByRole("textbox", { name: "Reply text" }).count(), {
+        timeout: 20000,
+      })
+      .toBeGreaterThan(0);
   }
   await expectNoViolations(page, "detail/editor");
 
