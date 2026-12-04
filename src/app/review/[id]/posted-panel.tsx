@@ -8,7 +8,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 
 import type { PostedState } from "@/domain/posted/marks";
 
@@ -27,6 +27,8 @@ export function PostedPanel({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  // Focus moves to the announced result after confirm/reverse/close (§S4).
+  const resultRef = useRef<HTMLParagraphElement>(null);
   const [showConfirm, setShowConfirm] = useState(false);
   const [showUnpost, setShowUnpost] = useState(false);
   const [reference, setReference] = useState("");
@@ -63,6 +65,8 @@ export function PostedPanel({
       } else {
         setMessage({ kind: "err", text: result.message });
       }
+      // Focus the announced result after confirm/reverse (§S4).
+      requestAnimationFrame(() => resultRef.current?.focus());
     });
   }
 
@@ -83,6 +87,7 @@ export function PostedPanel({
       } else {
         setMessage({ kind: "err", text: result.message });
       }
+      requestAnimationFrame(() => resultRef.current?.focus());
     });
   }
 
@@ -232,9 +237,13 @@ export function PostedPanel({
       ) : null}
       {message !== null ? (
         message.kind === "err" ? (
-          <p role="alert">{message.text}</p>
+          <p role="alert" ref={resultRef} tabIndex={-1}>
+            {message.text}
+          </p>
         ) : (
-          <p role="status">{message.text}</p>
+          <p role="status" ref={resultRef} tabIndex={-1}>
+            {message.text}
+          </p>
         )
       ) : null}
     </section>

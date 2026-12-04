@@ -14,6 +14,7 @@ import { Suspense } from "react";
 
 import { getSessionActor } from "@/domain/auth/session";
 import { readQueue, type QueueItem } from "@/domain/ordering/queue";
+import { EmptyState, ErrorState, LoadingState, StatusBadge } from "@/components/ui-states";
 import { getDb } from "@/lib/db";
 import { HttpError } from "@/lib/errors";
 
@@ -40,7 +41,7 @@ export default async function Page({
   return (
     <main>
       <h1>Review queue</h1>
-      <Suspense fallback={<p>Loading reviews…</p>}>
+      <Suspense fallback={<LoadingState label="Loading reviews…" />}>
         <ReviewQueue view={view} />
       </Suspense>
     </main>
@@ -89,29 +90,24 @@ async function ReviewQueue({ view }: { view: string }) {
       </nav>
       {canLoadSeed && <LoadSeedButton />}
       {errorMessage !== null ? (
-        <div>
-          <p role="alert">{errorMessage}</p>
+        <ErrorState title={errorMessage}>
           <Link href="/">Back to the unanswered queue</Link>
-        </div>
+        </ErrorState>
       ) : items.length === 0 ? (
-        <div>
-          {view === "all" ? (
-            <>
-              <p>No reviews loaded yet.</p>
-              <p>
-                An operator can load the approved seed fixture from the server-side path
-                (SEED_REVIEW_PATH). The fixture is synthetic until the client approves one.
-              </p>
-            </>
-          ) : (
-            <>
-              <p>No unanswered reviews.</p>
-              <p>
-                <Link href="/?view=all">View the full history</Link>
-              </p>
-            </>
-          )}
-        </div>
+        view === "all" ? (
+          <EmptyState title="No reviews loaded yet.">
+            <p>
+              An operator can load the approved seed fixture from the server-side path
+              (SEED_REVIEW_PATH). The fixture is synthetic until the client approves one.
+            </p>
+          </EmptyState>
+        ) : (
+          <EmptyState title="No unanswered reviews.">
+            <p>
+              <Link href="/?view=all">View the full history</Link>
+            </p>
+          </EmptyState>
+        )
       ) : (
         <ol>
           {items.map((item) => (
@@ -121,10 +117,16 @@ async function ReviewQueue({ view }: { view: string }) {
                 {item.seedReviewId}
               </p>
               <p>
-                Author: {item.authorLabel} · Status: {item.statusLabel} · Reviewed:{" "}
-                {REVIEWED_FORMAT.format(item.reviewedAt)}
+                Author: {item.authorLabel} · Status: <StatusBadge status={item.statusLabel} /> ·
+                Reviewed:{" "}
+                <time
+                  dateTime={item.reviewedAt.toISOString()}
+                  title={`${item.reviewedAt.toISOString()} (UTC)`}
+                >
+                  {REVIEWED_FORMAT.format(item.reviewedAt)}
+                </time>
               </p>
-              <p>{item.text}</p>
+              <p className="review-text">{item.text}</p>
               <Link href={`/review/${item.id}`}>Open reply</Link>
             </li>
           ))}
