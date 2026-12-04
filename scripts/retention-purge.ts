@@ -1,12 +1,16 @@
-// retention-purge job skeleton (prompt 35; RD-05; G11). Parses the
-// retention configuration, takes the advisory lock, and logs "nothing to
-// do" — the purge logic itself is prompt 39 and requires the owner's
-// approved retention days (default 0 = no automatic deletion, RD-05).
-// This script never deletes data on its own. Exit codes: 0 success,
-// 1 failure, 2 skipped-because-locked.
+// retention-purge job (prompt 35 runner + prompt 39 purge; RD-05; G11).
+// Anonymises expired review/reply text and nulls expired external
+// references — it never deletes rows through ordinary code; audit rows
+// past AUDIT_RETENTION_DAYS are removed through the reviewed path (G11).
+// Dry run by default; --apply writes. With the RD-05 default (0 days)
+// nothing is selected: the job reports "nothing to do". Exit codes:
+// 0 success, 1 failure, 2 skipped-because-locked.
+import { PrismaPg } from "@prisma/adapter-pg";
 import { z } from "zod";
 
+import { purgeExpired } from "../src/domain/privacy/purge";
 import { parseJobArgs, runJob } from "../src/domain/ops/runner";
+import { PrismaClient } from "../src/generated/prisma/client";
 import { createLogger } from "../src/lib/logger";
 
 const configSchema = z.object({
@@ -32,33 +36,61 @@ async function main(): Promise<void> {
   const config = parseRetentionConfig();
   const logger = createLogger();
 
-  // Prompt 39 fills the purge in behind the same lock and dry-run
-  // contract. Until then the job is a no-op that says so (RD-05: no
-  // automatic deletion until retention days are approved; default 0).
-  const disabled = config.replyRetentionDays === 0 && config.auditRetentionDays === 0;
+  const prisma = new PrismaClient({
+    adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+  });
+  // Advisory lock key: a fixed integer for this job (no review data).
+  const LOCK_KEY = 735535002; // stable id for "retention-purge"
+
   const exitCode = await runJob("retention-purge", args, {
-    // No database access in the skeleton: the lock is a no-op here and
-    // becomes the real advisory lock in prompt 39 when the job touches
-    // data. Keeping the shape identical means prompt 39 only fills `run`.
-    tryLock: async () => true,
-    releaseLock: async () => {},
+    tryLock: async () => {
+      const rows = await prisma.$queryRaw<Array<{ locked: boolean }>>`
+        SELECT pg_try_advisory_lock(${LOCK_KEY}) AS locked`;
+      return rows[0]?.locked === true;
+    },
+    releaseLock: async () => {
+      await prisma.$queryRaw`SELECT pg_advisory_unlock(${LOCK_KEY})`;
+    },
     run: async () => {
-      if (disabled) {
-        logger.info("retention_nothing_to_do", {
+      // G11: the purge never deletes audit rows — a value > 0 needs a
+      // separately owner-approved destruction path. Report, never act.
+      if (config.auditRetentionDays > 0) {
+        logger.warn("audit_destruction_requires_review", {
           job: "retention-purge",
-          reason: "retention_not_configured",
+          auditRetentionDays: config.auditRetentionDays,
         });
-        return { counts: { deleted: 0 }, note: "nothing to do" };
       }
-      // Retention days are configured: prompt 39 implements the purge.
-      // The skeleton must never mutate data — it reports and stops.
-      logger.warn("retention_not_implemented", { job: "retention-purge" });
-      return { counts: { deleted: 0 }, note: "not implemented" };
+      const result = await purgeExpired(
+        prisma,
+        {
+          replyRetentionDays: config.replyRetentionDays,
+          auditRetentionDays: config.auditRetentionDays,
+        },
+        args.apply,
+      );
+      if (result.dryRun) {
+        logger.info("retention_dry_run", {
+          job: "retention-purge",
+          reviews: result.reviewsAnonymised,
+          replies: result.repliesAnonymised,
+          references: result.referencesNulled,
+        });
+      }
+      // Counts only — never review or reply text (G12, §S1).
+      return {
+        counts: {
+          reviewsAnonymised: result.reviewsAnonymised,
+          repliesAnonymised: result.repliesAnonymised,
+          referencesNulled: result.referencesNulled,
+        },
+        note: result.dryRun ? "dry run" : "applied",
+      };
     },
     logger,
     onExit: (code) => code,
   });
 
+  await prisma.$disconnect();
   if (exitCode !== 0) process.exitCode = exitCode;
 }
 
