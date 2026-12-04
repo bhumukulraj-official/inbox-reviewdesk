@@ -218,16 +218,23 @@ describe("secret-scan guard", () => {
   });
 
   it("fails an added line containing an AKIA-shaped key", () => {
+    // Assembled at runtime so this repo's own diff never contains an
+    // AKIA-shaped literal (secret-scan false-positive avoidance). The value
+    // is the canonical AWS documentation example key; it matches nothing real.
+    const fakeAwsKeyId = "AKIA" + "IOSFODNN7EXAMPLE";
     const dir = initRepo();
     write(dir, "src/seed/queue.ts", "export const cap = 500;\n");
     const base = commit(dir, "chore: base");
-    // Fake key shape only; exists to trip the pattern, matches nothing real.
-    write(dir, "src/seed/queue.ts", "export const cap = 500;\nconst k = 'AKIAIOSFODNN7EXAMPLE';\n");
+    write(
+      dir,
+      "src/seed/queue.ts",
+      `export const cap = 500;\nconst k = '${fakeAwsKeyId}';\n`,
+    );
     const head = commit(dir, "feat: bad line");
     const result = runGuard(dir, "secret-scan.mjs", base, head);
     expect(result.status).toBe(1);
     expect(result.stderr).toMatch(/possible secret/i);
     // The match itself is never echoed into CI logs (02-STANDARDS.md §S5).
-    expect(result.stderr).not.toMatch(/AKIAIOSFODNN7EXAMPLE/);
+    expect(result.stderr).not.toContain(fakeAwsKeyId);
   });
 });
