@@ -65,6 +65,9 @@ jobs:
       - name: Install from lockfile
         run: npm ci
 
+      - name: Generate Prisma client (Prisma 7 outputs TS to src/generated)
+        run: npm run db:generate
+
       - name: Guard - Conventional Commits subjects
         run: node scripts/ci/commit-message.mjs "${{ steps.base.outputs.sha }}" "$HEAD_SHA"
 

@@ -1,0 +1,103 @@
+{
+  "label": "synthetic",
+  "purpose": "SYNTHETIC pilot fixture. No real reviewer data (RD-02, G12). Author labels are placeholders.",
+  "seedVersion": 1,
+  "business": { "name": "Synthetic Sample Cafe" },
+  "location": "Sample Location (synthetic)",
+  "templates": [
+    {
+      "rating": 1,
+      "version": 1,
+      "body": "Thank you for telling us about this, {{authorLabel}}. We are very sorry about your experience at {{businessName}}. We would welcome the chance to understand what happened and make it right.",
+      "variables": ["authorLabel", "businessName"],
+      "approvedBy": "synthetic-fixture"
+    },
+    {
+      "rating": 2,
+      "version": 1,
+      "body": "Thank you for your honest feedback, {{authorLabel}}. We are sorry your visit to {{businessName}} fell short of expectations. Please tell us what would have made the difference.",
+      "variables": ["authorLabel", "businessName"],
+      "approvedBy": "synthetic-fixture"
+    },
+    {
+      "rating": 3,
+      "version": 1,
+      "body": "Thank you for taking the time to share your experience, {{authorLabel}}. We are glad you visited {{businessName}} and sorry parts of it did not fully meet expectations. Your notes help us improve.",
+      "variables": ["authorLabel", "businessName"],
+      "approvedBy": "synthetic-fixture"
+    },
+    {
+      "rating": 4,
+      "version": 1,
+      "body": "Thank you for your feedback, {{authorLabel}}. We are pleased you enjoyed your visit to {{businessName}}, and we appreciate the suggestions that help us do better.",
+      "variables": ["authorLabel", "businessName"],
+      "approvedBy": "synthetic-fixture"
+    },
+    {
+      "rating": 5,
+      "version": 1,
+      "body": "Thank you, {{authorLabel}}, for the lovely review of {{businessName}}. We are glad your visit lived up to expectations and we look forward to welcoming you back.",
+      "variables": ["authorLabel", "businessName"],
+      "approvedBy": "synthetic-fixture"
+    }
+  ],
+  "reviews": [
+    {
+      "seedReviewId": "synthetic-001",
+      "rating": 5,
+      "authorLabel": "Synthetic Reviewer One",
+      "text": "Wonderful visit — the staff were attentive and the food arrived quickly.",
+      "reviewedAt": "2026-11-02T10:00:00Z"
+    },
+    {
+      "seedReviewId": "synthetic-002",
+      "rating": 2,
+      "authorLabel": "Synthetic Reviewer Two",
+      "text": "Service was slow on Friday evening and one order was wrong.",
+      "reviewedAt": "2026-11-03T14:30:00Z"
+    },
+    {
+      "seedReviewId": "synthetic-003",
+      "rating": 4,
+      "authorLabel": "Synthetic Reviewer Three",
+      "text": "Good coffee and a quiet corner. The Wi-Fi could be faster.",
+      "reviewedAt": "2026-11-04T09:15:00Z"
+    },
+    {
+      "seedReviewId": "synthetic-004",
+      "rating": 1,
+      "authorLabel": "Synthetic Reviewer Four",
+      "text": "Booking page showed <b>conflicting</b> times & the confirmation said \"table ready\" then not. Markup and quotes included on purpose to prove escaping.",
+      "reviewedAt": "2026-11-05T18:45:00Z"
+    },
+    {
+      "seedReviewId": "synthetic-005",
+      "rating": 3,
+      "authorLabel": "Synthetic Reviewer Five",
+      "text": "Long unicode synthetic review for storage and display checks: café, naïve, résumé, 中文テスト, 🍕👍🏽, अंतर्national. This sentence repeats to exceed a normal review length: the espresso was acceptable, the seating is tight at peak hours, and the counter queue moves slowly when the morning rush overlaps with the delivery pickup window. The espresso was acceptable, the seating is tight at peak hours, and the counter queue moves slowly when the morning rush overlaps with the delivery pickup window.",
+      "reviewedAt": "2026-11-05T18:45:00Z"
+    },
+    {
+      "seedReviewId": "synthetic-006",
+      "rating": 5,
+      "authorLabel": "Synthetic Reviewer Six",
+      "text": "Perfect for a quick lunch. Shares a timestamp with synthetic-005 to exercise the tie rule.",
+      "reviewedAt": "2026-11-05T18:45:00Z"
+    },
+    {
+      "seedReviewId": "synthetic-007",
+      "rating": 4,
+      "authorLabel": "Synthetic Reviewer Seven",
+      "text": "Already answered in the fixture, to exercise the answered definition.",
+      "reviewedAt": "2026-11-01T08:00:00Z",
+      "status": "answered"
+    },
+    {
+      "seedReviewId": "synthetic-008",
+      "rating": 3,
+      "authorLabel": "Synthetic Reviewer Eight",
+      "text": "Average experience; the loyalty card app could be simpler.",
+      "reviewedAt": "2026-11-06T12:00:00Z"
+    }
+  ]
+}

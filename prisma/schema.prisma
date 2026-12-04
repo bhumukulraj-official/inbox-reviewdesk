@@ -1,0 +1,167 @@
+// ReviewDesk data model — prompt 14 (ADR-002).
+// Entities: docs/architecture/ARCHITECTURE.md §Conceptual data model and access.
+// Scope key: businessId on every table (02-STANDARDS.md §S1) so prompt 15 has
+// something to enforce. Timestamps timestamptz, opaque uuid IDs (§S6).
+// Rules Prisma cannot express (rating CHECK, unposted-reason CHECK, one
+// approved template per business+rating, append-only triggers) live in
+// prisma/migrations — each migration carries a rollback note.
+// No provider/googleReviewId/sentiment/score/autoReply/published columns
+// (14-data-model.md "Do not build").
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Lifecycle per PILOT_SPEC §State and action rules:
+// received → unanswered_or_answered → drafted → posted_or_unposted
+enum ReviewStatus {
+  received
+  unanswered
+  answered
+  drafted
+  posted
+  unposted
+}
+
+enum TemplateStatus {
+  approved
+  retired
+}
+
+// PostedMark rows are append-only assertions (ADR-004); the latest row wins.
+enum PostedMarkStatus {
+  posted
+  unposted
+}
+
+enum AuditOutcome {
+  success
+  denied
+}
+
+model Business {
+  id        String   @id @db.Uuid
+  name      String   @unique @db.VarChar(200)
+  createdAt DateTime @default(now()) @db.Timestamptz
+
+  reviews      Review[]
+  templates    ReplyTemplate[]
+  drafts       ReplyDraft[]
+  postedMarks  PostedMark[]
+  auditEntries AuditEntry[]
+
+  @@map("business")
+}
+
+model Review {
+  id            String       @id @db.Uuid
+  businessId    String       @db.Uuid
+  business      Business     @relation(fields: [businessId], references: [id])
+  seedReviewId  String       @db.VarChar(120)
+  seedVersion   Int
+  sourceLabel   String       @db.VarChar(40)
+  locationLabel String       @db.VarChar(200)
+  rating        Int
+  authorLabel   String       @db.VarChar(200)
+  text          String       @db.VarChar(4000)
+  reviewedAt    DateTime     @db.Timestamptz
+  status        ReviewStatus @default(received)
+  createdAt     DateTime     @default(now()) @db.Timestamptz
+  updatedAt     DateTime     @default(now()) @updatedAt @db.Timestamptz
+
+  drafts ReplyDraft[]
+
+  // G4/RD-F1: one review per seed id per business; re-seed upserts by this key.
+  @@unique([businessId, seedReviewId])
+  // F2 ordering query (RD-F2-P): business, status, oldest reviewedAt, seed id.
+  // EXPLAIN confirmation is prompt 57 (X-PERF1).
+  @@index([businessId, status, reviewedAt, seedReviewId])
+  @@map("review")
+}
+
+model ReplyTemplate {
+  id         String         @id @db.Uuid
+  businessId String         @db.Uuid
+  business   Business       @relation(fields: [businessId], references: [id])
+  rating     Int
+  version    Int
+  body       String         @db.VarChar(4000)
+  variables  String[]
+  status     TemplateStatus @default(approved)
+  approvedBy String         @db.VarChar(120)
+  createdAt  DateTime       @default(now()) @db.Timestamptz
+  updatedAt  DateTime       @default(now()) @updatedAt @db.Timestamptz
+
+  drafts ReplyDraft[]
+
+  @@unique([businessId, rating, version])
+  // One approved template per business+rating: partial unique index lives in
+  // migration 2 (Prisma cannot express partial indexes).
+  @@map("reply_template")
+}
+
+model ReplyDraft {
+  id              String         @id @db.Uuid
+  businessId      String         @db.Uuid
+  business        Business       @relation(fields: [businessId], references: [id])
+  reviewId        String         @db.Uuid
+  review          Review         @relation(fields: [reviewId], references: [id])
+  templateId      String         @db.Uuid
+  template        ReplyTemplate  @relation(fields: [templateId], references: [id])
+  templateVersion Int
+  text            String         @db.VarChar(4000)
+  editedBy        String         @db.VarChar(120)
+  version         Int
+  createdAt       DateTime       @default(now()) @db.Timestamptz
+
+  postedMarks PostedMark[]
+
+  // Operator edits create a new version; prior drafts are preserved (F3).
+  // Stale writes return 409 via assertVersion in prompt 16.
+  @@unique([reviewId, version])
+  @@index([businessId])
+  @@index([templateId])
+  @@map("reply_draft")
+}
+
+model PostedMark {
+  id                String           @id @db.Uuid
+  businessId        String           @db.Uuid
+  business          Business         @relation(fields: [businessId], references: [id])
+  replyDraftId      String           @db.Uuid
+  replyDraft        ReplyDraft       @relation(fields: [replyDraftId], references: [id])
+  status            PostedMarkStatus
+  externalReference String?          @db.VarChar(200)
+  postedAt          DateTime         @db.Timestamptz
+  actor             String           @db.VarChar(120)
+  reason            String?          @db.VarChar(500)
+  createdAt         DateTime         @default(now()) @db.Timestamptz
+
+  // Append-only: migration 2 triggers reject UPDATE and DELETE. The retention
+  // purge (prompt 39, G11) uses a separately reviewed path.
+  @@index([businessId])
+  @@index([replyDraftId])
+  @@map("posted_mark")
+}
+
+model AuditEntry {
+  id         String       @id @db.Uuid
+  businessId String       @db.Uuid
+  business   Business     @relation(fields: [businessId], references: [id])
+  actor      String       @db.VarChar(120)
+  action     String       @db.VarChar(40)
+  resource   String       @db.VarChar(40)
+  outcome    AuditOutcome
+  createdAt  DateTime     @default(now()) @db.Timestamptz
+
+  // Append-only: migration 2 triggers reject UPDATE and DELETE.
+  // No review/reply text ever reaches this table (prompt 16 appendAudit type).
+  @@index([businessId])
+  @@index([businessId, createdAt])
+  @@map("audit_entry")
+}

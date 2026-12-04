@@ -1,0 +1,18 @@
+{
+  "label": "synthetic",
+  "purpose": "TEST-ONLY second business for cross-operator checks (X-SEC1, RD-F*-F). Never shown in the pilot UI.",
+  "testOnly": true,
+  "seedVersion": 1,
+  "business": { "name": "Synthetic Second Business (tests only)" },
+  "location": "Second Location (synthetic)",
+  "templates": [],
+  "reviews": [
+    {
+      "seedReviewId": "second-001",
+      "rating": 5,
+      "authorLabel": "Synthetic Cross-Operator Reviewer",
+      "text": "Exists only to prove one operator's business scope cannot read another's reviews.",
+      "reviewedAt": "2026-11-07T09:00:00Z"
+    }
+  ]
+}

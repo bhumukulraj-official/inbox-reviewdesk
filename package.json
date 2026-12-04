@@ -15,10 +15,11 @@
     "test:integration": "vitest run test/integration",
     "test:e2e": "playwright test",
     "audit": "npm audit --audit-level=high",
-    "db:migrate": "prisma migrate dev",
-    "db:deploy": "prisma migrate deploy",
-    "db:generate": "prisma generate",
-    "db:seed-test": "tsx scripts/test-db.ts"
+    "db:migrate": "node --env-file-if-exists=.secrets/local.env node_modules/prisma/build/index.js migrate dev",
+    "db:deploy": "node --env-file-if-exists=.secrets/local.env node_modules/prisma/build/index.js migrate deploy",
+    "db:generate": "node --env-file-if-exists=.secrets/local.env node_modules/prisma/build/index.js generate",
+    "db:seed-test": "tsx scripts/test-db.ts",
+    "db:seed:dev": "node --env-file-if-exists=.secrets/local.env node_modules/tsx/dist/cli.mjs scripts/seed-dev.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "2.2.2",

@@ -15,7 +15,7 @@ const envSchema = z.object({
     }),
   SESSION_SECRET: z.string().min(32, "must be at least 32 characters of random secret"),
   // Seed (RD-02/G3/G4/G5) — synthetic until the owner supplies an approved fixture.
-  SEED_REVIEW_PATH: z.string().min(1).default("fixtures/reviews.synthetic.json"),
+  SEED_REVIEW_PATH: z.string().min(1).default("fixtures/seed-reviews.synthetic.json"),
   SEED_REVIEW_COUNT: z.coerce.number().int().min(1).max(500).default(500),
   SEED_FIXTURE_LABEL: z.enum(["synthetic", "client-approved"]).default("synthetic"),
   // Template fill (RD-01/G7)
