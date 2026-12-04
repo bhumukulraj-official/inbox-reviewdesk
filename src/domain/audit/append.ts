@@ -1,17 +1,28 @@
-// Audit writer — prompt 15 minimal version. Prompt 16 formalises it
-// ("an appendAudit() writer that cannot receive review text by type").
-// Rows carry actor/action/resource/outcome only — never review or reply
-// text (G12; 02-STANDARDS.md §S1 logging). The table is append-only: DB
-// triggers reject UPDATE and DELETE (migration 20261204011000).
-import { randomUUID } from "node:crypto";
-
+// Audit writer — formalised in prompt 16 ("an appendAudit() writer that
+// cannot receive review text by type"). Rows carry actor/action/resource/
+// outcome only — never review or reply text (G12; 02-STANDARDS.md §S1
+// logging). The action list is closed and typed: adding an action is a
+// deliberate code change, and AuditRow has no home for text, so review or
+// reply content cannot reach the table even by accident. The table is
+// append-only: DB triggers reject UPDATE and DELETE (migration
+// 20261204011000).
 import type { PrismaClient } from "@/generated/prisma/client";
 
-// Prompt 15 needs exactly these two actions; later prompts extend the list
-// deliberately (seed import, template edit, reply edit, posted, unposted —
-// 02-STANDARDS.md §S1). Unknown actions are rejected at runtime so a typo
-// can never smuggle free text into the audit table.
-export const AUDIT_ACTIONS = ["denied", "login_failed"] as const;
+import { uuidIds } from "@/lib/ids";
+
+// 02-STANDARDS.md §S1 audit actions: seed import, template edits, reply
+// edits, posted/unposted, denied attempts — plus login failures from
+// prompt 15. Unknown actions are rejected at runtime so a typo can never
+// smuggle free text into the audit table.
+export const AUDIT_ACTIONS = [
+  "seed_import",
+  "template_edit",
+  "reply_edit",
+  "posted",
+  "unposted",
+  "denied",
+  "login_failed",
+] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
 export const AUDIT_OUTCOMES = ["success", "denied"] as const;
@@ -25,10 +36,19 @@ export interface AuditRow {
   outcome: AuditOutcomeValue;
 }
 
+export interface AppendAuditDeps {
+  /** Injected ID source (prompt 16); defaults to the uuid generator. */
+  newId?: () => string;
+}
+
 const MAX_ACTOR_LENGTH = 120;
 const MAX_RESOURCE_LENGTH = 40;
 
-export async function appendAudit(prisma: PrismaClient, row: AuditRow): Promise<void> {
+export async function appendAudit(
+  prisma: PrismaClient,
+  row: AuditRow,
+  deps: AppendAuditDeps = {},
+): Promise<void> {
   if (row.actor.length === 0 || row.actor.length > MAX_ACTOR_LENGTH) {
     throw new Error(`actor must be 1..${MAX_ACTOR_LENGTH} characters`);
   }
@@ -43,7 +63,7 @@ export async function appendAudit(prisma: PrismaClient, row: AuditRow): Promise<
   }
   await prisma.auditEntry.create({
     data: {
-      id: randomUUID(),
+      id: (deps.newId ?? uuidIds.newId)(),
       businessId: row.businessId,
       actor: row.actor,
       action: row.action,

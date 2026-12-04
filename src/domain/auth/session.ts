@@ -7,20 +7,16 @@ import type { PrismaClient } from "@/generated/prisma/client";
 
 import { appendAudit } from "@/domain/audit/append";
 import { getDb } from "@/lib/db";
+import { mapErrorToResponse } from "@/lib/errors";
 
 import type { Actor, AuthAction } from "./can";
 import { AuthorizationError, requireCapability } from "./guard";
 import { createAuthOptions } from "./options";
 
-// The explicit public allow-list (prompt 15): the login page and the
-// health endpoint (which lands with prompt 16). next-auth's own endpoints
-// under /api/auth/* serve the login flow and carry the library's CSRF
-// protection; the matcher in src/proxy.ts mirrors this list.
-export const PUBLIC_PATHS = ["/login", "/api/auth", "/api/health"] as const;
-
-export function isPublicPath(pathname: string): boolean {
-  return PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
-}
+// The explicit public allow-list lives in src/lib/http.ts (PUBLIC_PATHS:
+// login page, next-auth endpoints under /api/auth/*, health probes) so the
+// proxy can use it without importing this module's auth/Prisma graph; the
+// matcher in src/proxy.ts mirrors the same list.
 
 export type OperatorActor = Extract<Actor, { kind: "operator" }>;
 export type ScopedActor = Exclude<Actor, { kind: "anonymous" }>;
@@ -88,8 +84,7 @@ export async function guardRoute(
 }
 
 function authErrorResponse(error: AuthorizationError): Response {
-  // Minimal {code, message} envelope; prompt 16 formalises the shared error
-  // envelope (its Produces list) and this will adopt it there.
-  const code = error.status === 401 ? "unauthorized" : "forbidden";
-  return Response.json({ code, message: error.message }, { status: error.status });
+  // Prompt 16 formalised the shared error envelope (src/lib/errors.ts);
+  // guard failures keep their exact prompt-15 bodies through it.
+  return mapErrorToResponse(error);
 }

@@ -14,6 +14,31 @@ const nextConfig: NextConfig = {
   // (recorded in _state/PROGRESS.md, prompt 15).
   agentRules: false,
   experimental: { agentUpgrade: false },
+  // Security headers on every route (prompt 16; 02-STANDARDS.md §S1):
+  // a strict-ish CSP (inline script/style kept because Next's runtime and
+  // the login form rely on them — tightening to nonces is a later hardening
+  // step), HSTS for the staging origin, no-sniff, no-referrer and frame
+  // restrictions. CORS stays same-origin by default: no Access-Control-*
+  // header is emitted unless src/lib/http.ts corsHeaders sees an origin on
+  // the explicit allow-list, which is empty for the pilot.
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value:
+              "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'",
+          },
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Frame-Options", value: "DENY" },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
