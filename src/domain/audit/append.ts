@@ -6,7 +6,7 @@
 // reply content cannot reach the table even by accident. The table is
 // append-only: DB triggers reject UPDATE and DELETE (migration
 // 20261204011000).
-import type { PrismaClient } from "@/generated/prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
 
 import { uuidIds } from "@/lib/ids";
 
@@ -44,8 +44,11 @@ export interface AppendAuditDeps {
 const MAX_ACTOR_LENGTH = 120;
 const MAX_RESOURCE_LENGTH = 40;
 
+// Accepts a transaction client as well as the plain client (a PrismaClient
+// is structurally assignable), so feature imports write their audit row
+// inside the same transaction as their data (prompt 20).
 export async function appendAudit(
-  prisma: PrismaClient,
+  prisma: Prisma.TransactionClient,
   row: AuditRow,
   deps: AppendAuditDeps = {},
 ): Promise<void> {
