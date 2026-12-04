@@ -46,3 +46,21 @@ The pipeline (`.github/workflows/ci.yml`) and `scripts/ci/*` guards are machine-
 - **`protected-change` label / `Protected-change:` trailer:** only a human adds them; they exempt a change to protected files.
 - **Runtime:** hosts must run Node 22 LTS or newer (Node 20 is EOL since April 2026).
 - **CI database credentials** in the workflow are synthetic and CI-scoped; staging/production secrets live in the host secret store and are rotated at handover (prompt 70).
+
+## Operational jobs
+
+One-off scripts under `scripts/` — the app itself runs no scheduler, queue or worker (prompt 35; `02-STANDARDS.md §S5`). Each job is dry-run by default and needs `--apply` to mutate; overlapping runs are impossible (Postgres advisory lock; the second run exits with code 2 without doing work); logs carry the job name and counts only.
+
+- `backup-age-check` — exits 0 when the newest file in `BACKUP_DIR` (default `backups/`) is newer than `BACKUP_RETENTION_DAYS` (default 7), 1 when stale or unreadable, 2 when skipped-because-locked.
+- `retention-purge` — skeleton; logs "nothing to do" until prompt 39 fills in the purge. With `REPLY_RETENTION_DAYS`/`AUDIT_RETENTION_DAYS` at the default 0 it never deletes anything (RD-05).
+
+Invocation (host cron or a manual run):
+
+```sh
+# cron, daily at 03:00 (example crontab entry):
+0 3 * * * cd /srv/reviewdesk && node --env-file-if-exists=.secrets/prod.env scripts/backup-age-check.ts >> /var/log/reviewdesk/backup-age.log 2>&1
+
+# manual dry run, then apply:
+node --env-file-if-exists=.secrets/prod.env scripts/backup-age-check.ts
+node --env-file-if-exists=.secrets/prod.env scripts/retention-purge.ts --apply
+```
