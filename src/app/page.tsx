@@ -125,6 +125,7 @@ async function ReviewQueue({ view }: { view: string }) {
                 {REVIEWED_FORMAT.format(item.reviewedAt)}
               </p>
               <p>{item.text}</p>
+              <Link href={`/review/${item.id}`}>Open reply</Link>
             </li>
           ))}
         </ol>

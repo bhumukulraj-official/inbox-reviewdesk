@@ -1,0 +1,39 @@
+// Review detail (prompt 22; F3). Server component: the actor comes from
+// the session (never request input), the editor state is read scoped to
+// the actor's business — another operator's review is indistinguishable
+// from a missing one (404 → notFound()). The review id in the URL is the
+// only request data and is re-authorised domain-side.
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { requireCapability } from "@/domain/auth/guard";
+import { getSessionActor } from "@/domain/auth/session";
+import { readReplyEditorState } from "@/domain/reply/draft";
+import { getDb } from "@/lib/db";
+
+import { ReplyEditor } from "./reply-editor";
+
+export const dynamic = "force-dynamic";
+
+export default async function ReviewPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const actor = await getSessionActor();
+  requireCapability(actor, "read_reviews");
+  let state;
+  try {
+    state = await readReplyEditorState(getDb(), actor, id);
+  } catch {
+    // Denials and missing rows both surface as "not found" — no oracle
+    // for other operators' review ids (X-SEC1).
+    notFound();
+  }
+  return (
+    <main>
+      <p>
+        <Link href="/">← Back to the queue</Link>
+      </p>
+      <h1>{state.review.seedReviewId}</h1>
+      <ReplyEditor state={state} />
+    </main>
+  );
+}

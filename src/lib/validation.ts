@@ -20,6 +20,9 @@ export const G5_LIMITS = {
 } as const;
 
 export const reviewTextSchema = z.string().min(1).max(G5_LIMITS.REVIEW_TEXT_MAX);
+// Reply drafts share the review-text bound (ReplyDraft.text VarChar(4000));
+// saved edits are stored exactly as submitted — bounded, never truncated.
+export const replyTextSchema = z.string().min(1).max(G5_LIMITS.REVIEW_TEXT_MAX);
 export const authorLabelSchema = z.string().min(1).max(G5_LIMITS.AUTHOR_LABEL_MAX);
 export const locationLabelSchema = z.string().min(1).max(G5_LIMITS.LOCATION_LABEL_MAX);
 export const sourceLabelSchema = z.string().min(1).max(G5_LIMITS.SOURCE_LABEL_MAX);
