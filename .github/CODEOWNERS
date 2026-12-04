@@ -1,0 +1,8 @@
+# CODEOWNERS (prompt 13). Placeholder handles — a human fills in the real
+# owners before branch protection is enabled (README: CI guardrails).
+/.github/workflows/   @reviewdesk-owner-tbd
+/src/domain/auth/     @reviewdesk-owner-tbd
+/prisma/              @reviewdesk-owner-tbd
+/scripts/ci/          @reviewdesk-owner-tbd
+/src/domain/posted/   @reviewdesk-owner-tbd
+/src/domain/ordering/ @reviewdesk-owner-tbd

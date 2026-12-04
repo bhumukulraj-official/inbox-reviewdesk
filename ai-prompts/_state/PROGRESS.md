@@ -11,7 +11,7 @@ All paths in this file are relative to the `ai-prompts/` folder unless they star
 | `10-discovery-spec-lock.md` | Start | DONE | `_state/SPEC-LOCK.md`; all RD/G defaults APPROVED-ASSUMPTION (delegated) |
 | `11-plan.md` | Start | DONE | `_state/PLAN.md`; slices S0–S9, dependency shortlist named |
 | `12-scaffold.md` | Start | DONE | Next 16.5.0 + TS 5.9.3 strict + Prisma 7.10.1 + Vitest 5 + Playwright config; env fail-fast proven; X-NET1 block proven; npm ci/lint/typecheck/test/audit/build green; `.npmrc` legacy-peer-deps recorded |
-| `13-ci-guardrails.md` | Start | NOT STARTED | |
+| `13-ci-guardrails.md` | Start | DONE | GitHub Actions (host assumed from origin; human to confirm), SHA-pinned checkout v7.0.1 + setup-node v7.2.0, postgres:17 service, 6 guard scripts with 14 fixture tests, CODEOWNERS, PR template, README human-guardrail list |
 | `14-data-model.md` | Start | NOT STARTED | |
 | `15-auth-permissions.md` | Start | NOT STARTED | |
 | `16-cross-cutting-foundations.md` | Start | NOT STARTED | |

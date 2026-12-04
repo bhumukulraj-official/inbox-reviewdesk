@@ -1,0 +1,113 @@
+# CI pipeline (prompt 13). Rules: 02-STANDARDS.md §S2.
+# - Third-party actions pinned by full commit SHA (verified 2026-12-04).
+# - Least-privilege permissions; no step downloads and runs a remote script
+#   (the Playwright browser download is a pinned toolchain install, not a script).
+# - No deployment job: deployment is prompt 70 and human-gated.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: reviewdesk
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: reviewdesk_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U reviewdesk"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+      HEAD_SHA: ${{ github.sha }}
+      # Disposable CI database only. The password is synthetic and CI-scoped;
+      # the secret-scan guard skips ci-only/localhost values by design.
+      DATABASE_URL_TEST: postgresql://reviewdesk:ci-only@localhost:5432/reviewdesk_test
+    steps:
+      - name: Checkout (full history for diff guards)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Resolve diff base
+        id: base
+        run: |
+          base="$BASE_SHA"
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
+            base="$(git rev-parse "origin/${{ github.event.repository.default_branch }}" 2>/dev/null || true)"
+          fi
+          echo "sha=${base:-$HEAD_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node 22 LTS
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install from lockfile
+        run: npm ci
+
+      - name: Guard - Conventional Commits subjects
+        run: node scripts/ci/commit-message.mjs "${{ steps.base.outputs.sha }}" "$HEAD_SHA"
+
+      - name: Guard - invisible characters
+        run: node scripts/ci/invisible-chars.mjs "${{ steps.base.outputs.sha }}" "$HEAD_SHA"
+
+      - name: Guard - test integrity (no deleted tests, no dropped assertions)
+        run: node scripts/ci/test-integrity.mjs "${{ steps.base.outputs.sha }}" "$HEAD_SHA"
+
+      - name: Guard - protected files
+        env:
+          ALLOW_PROTECTED_CHANGE: ${{ github.event.pull_request && contains(github.event.pull_request.labels.*.name, 'protected-change') && '1' || '0' }}
+        run: node scripts/ci/protected-files.mjs "${{ steps.base.outputs.sha }}" "$HEAD_SHA"
+
+      - name: Guard - planning docs unchanged
+        run: node scripts/ci/planning-docs.mjs "${{ steps.base.outputs.sha }}" "$HEAD_SHA"
+
+      - name: Guard - secret scan
+        run: node scripts/ci/secret-scan.mjs "${{ steps.base.outputs.sha }}" "$HEAD_SHA"
+
+      - name: Format check
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Integration tests (disposable PostgreSQL service)
+        run: npm run test:integration
+
+      - name: Playwright smoke (when e2e exists)
+        if: hashFiles('e2e/**/*.spec.ts') != ''
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+
+      - name: Build
+        run: npm run build
+
+      - name: Dependency audit
+        run: npm run audit

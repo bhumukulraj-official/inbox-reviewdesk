@@ -34,3 +34,15 @@ Added by prompt 12 (scaffold). The planning text above is unchanged.
 | `npm run audit`                                  | `npm audit --audit-level=high`                                       |
 
 Environment: see `.env.example` (fake values only). `DATABASE_URL` and `SESSION_SECRET` are required at startup; the app fails fast with a clear message. Local dev secrets live in `.secrets/local.env` (gitignored), never in a committed `.env`.
+
+## CI guardrails — what still needs a human
+
+The pipeline (`.github/workflows/ci.yml`) and `scripts/ci/*` guards are machine-enforced, but these items are human-only (prompt 13):
+
+- **Host & CI service:** assumed GitHub + GitHub Actions (the repo origin). Confirm or replace.
+- **Branch protection:** protect `main`, require the CI status checks and required reviewers in repo settings — cannot be done from code.
+- **CODEOWNERS:** replace every `@reviewdesk-owner-tbd` placeholder with real handles.
+- **Secret-scanner coverage:** the bundled pattern scanner (`scripts/ci/secret-scan.mjs`) is a guard-rail, not a certified scanner. A human confirms coverage or approves a dedicated scanner.
+- **`protected-change` label / `Protected-change:` trailer:** only a human adds them; they exempt a change to protected files.
+- **Runtime:** hosts must run Node 22 LTS or newer (Node 20 is EOL since April 2026).
+- **CI database credentials** in the workflow are synthetic and CI-scoped; staging/production secrets live in the host secret store and are rotated at handover (prompt 70).
