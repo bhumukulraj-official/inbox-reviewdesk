@@ -19,3 +19,14 @@ coverage/
 # Local tooling
 .cache/
 tmp/
+
+# Next.js and test artifacts (added at scaffold, prompt 12)
+/.next/
+/out/
+*.tsbuildinfo
+/test-results/
+/playwright-report/
+/playwright/.cache/
+
+# local dev secrets (never committed; see .env.example for names)
+/.secrets/

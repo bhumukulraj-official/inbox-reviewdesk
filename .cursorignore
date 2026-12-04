@@ -1,0 +1,12 @@
+# Secrets and credentials never enter agent context (02-STANDARDS.md §S2).
+.env
+.env.*
+.secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*
+node_modules/
+.next/
+coverage/

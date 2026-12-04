@@ -8,9 +8,9 @@ All paths in this file are relative to the `ai-prompts/` folder unless they star
 
 | Prompt | Stage | Status | Last commit / note |
 |---|---|---|---|
-| `10-discovery-spec-lock.md` | Start | NOT STARTED | |
-| `11-plan.md` | Start | NOT STARTED | |
-| `12-scaffold.md` | Start | NOT STARTED | |
+| `10-discovery-spec-lock.md` | Start | DONE | `_state/SPEC-LOCK.md`; all RD/G defaults APPROVED-ASSUMPTION (delegated) |
+| `11-plan.md` | Start | DONE | `_state/PLAN.md`; slices S0–S9, dependency shortlist named |
+| `12-scaffold.md` | Start | DONE | Next 16.5.0 + TS 5.9.3 strict + Prisma 7.10.1 + Vitest 5 + Playwright config; env fail-fast proven; X-NET1 block proven; npm ci/lint/typecheck/test/audit/build green; `.npmrc` legacy-peer-deps recorded |
 | `13-ci-guardrails.md` | Start | NOT STARTED | |
 | `14-data-model.md` | Start | NOT STARTED | |
 | `15-auth-permissions.md` | Start | NOT STARTED | |
@@ -75,4 +75,8 @@ Case IDs `RD-F1-P` … `RD-F4-F` come from `docs/engineering/TESTING_STRATEGY.md
 
 ## Decisions and deviations
 
-(Empty. Build agents add dated entries: decision or deviation, doc path, owner approval, ADR link if any.)
+- 2026-12-04 · Owner delegation: "You make sensible decisions, document them, and keep moving" (Arena chat). All RD-01…RD-05 defaults and G1…G12 in `_state/SPEC-LOCK.md` adopted as APPROVED-ASSUMPTION (delegated). Deviation from prompt-10 rule "never mark a decision closed on your own": decisions are not marked closed, only assumption-approved; human gates (RD-06, M1–M3 approvals, acceptance signatory, branch protection, secret rotation) remain open and flagged at handover. ADRs: `docs/architecture/adr/` ADR-001…004 unchanged.
+- 2026-12-04 · Test database: disposable local PostgreSQL 17 database `reviewdesk_test` (separate from `reviewdesk_dev`); no container runtime in the sandbox. Per `12-scaffold.md` "container or separate `_test` database".
+- 2026-12-04 · Auth library: Auth.js v5 is beta-only (next-auth@beta = 5.0.0-beta.32). Chose **next-auth 4.24.15** (stable `latest`, maintained 2026-07, peers: next ^16, react ^19) with App Router route handlers, Credentials provider, JWT sessions. Password hashing Argon2id via @node-rs/argon2 2.2.2 (prebuilt). Recorded per `02-STANDARDS.md §S2` (verify name/age/licence at scaffold).
+- 2026-12-04 · Audit finding + fix (prompt 12): `npm audit` flagged 3 high (GHSA-7589-6fvf-x4pw, ReDoS in `effect` ≤3.22.0 via `@prisma/config`'s pinned `effect@3.20.0`). Fixed with package.json `overrides: { "effect": "3.22.6" }` (patched 3.x, same major as the pin); audit now 0 vulnerabilities. Suggested auto-fix (downgrade prisma→6.12.0) rejected as breaking; finding and fix recorded here per `02-STANDARDS.md §S2`.
+- 2026-12-04 · Deviations: (1) local dev secrets live in gitignored `.secrets/local.env` loaded via `node --env-file-if-exists`, never in a real `.env`, per prompt-12 constraint; (2) `next.config.ts` scaffold defaults `cacheComponents`/`partialPrefetching` disabled — cookie-session auth (next-auth v4) and the pilot's simplicity do not need Cache Components; recorded as a scaffold decision; (3) npm 10.8.2 arborist bug (`edgesOut` null) required `--legacy-peer-deps` for one devDependency install; lockfile committed and `npm ci` re-verified.

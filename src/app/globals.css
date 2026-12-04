@@ -1,0 +1,32 @@
+/* Minimal mobile-first baseline (02-STANDARDS.md §S4).
+   Component styles and full a11y pass arrive with prompts 38 and 56. */
+:root {
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  line-height: 1.5;
+  color: #1a1a1a;
+  background: #ffffff;
+}
+
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+:focus-visible {
+  outline: 2px solid #0b57d0;
+  outline-offset: 2px;
+}
