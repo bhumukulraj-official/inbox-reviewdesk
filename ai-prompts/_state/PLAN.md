@@ -43,6 +43,14 @@ Stage: prompt `11-plan.md` · Date: 2026-12-04 · Gate passed: all RD/G items ca
 ### S7 — Test passes (prompts 50–57)
 - 50 unit gap · 51 integration (real PostgreSQL) · 52 e2e journeys J1–J4 (embed case IDs) · 53 negative/security/privacy (**fresh chat**) · 54 concurrency/idempotency · 56 axe + keyboard evidence · 57 performance smoke (EXPLAIN indexes) · 55 evidence register.
 - Cases: everything remaining, incl. X-PERF1, e2e coverage of RD-F*-P/F.
+- Approved dev dependencies (owner, 2026-12-04, for prompt 50 only):
+  `@vitest/coverage-v8@^5.1.2` (coverage report) and `fast-check`
+  (property-based tests). Test tooling only; not shipped. fast-check is
+  pinned to 3.23.2 — the version the existing property tests (prompt 21)
+  were validated against: fc 4.x changed `fc.date()` to emit invalid
+  dates by default, which breaks the pinned ordering property test that
+  §S2 forbids editing. The tests already resolved 3.23.2 transitively
+  (via Prisma's effect); pinning makes that resolution explicit.
 
 ### S8 — Review (prompts 60–63): self-review diff, security review, independent review (**fresh chat**), dependency/license audit → `_state/SECURITY-REVIEW.md`, `_state/INDEPENDENT-REVIEW.md`, `_state/DEPENDENCY-AUDIT.md`.
 
