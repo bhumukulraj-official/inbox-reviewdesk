@@ -27,19 +27,16 @@ export function LoadSeedButton() {
 
   return (
     <div>
-      <button
-        type="button"
-        onClick={onClick}
-        disabled={pending}
-        style={{ minHeight: 24, minWidth: 24, padding: "8px 16px" }}
-      >
+      <button className="btn btn-primary" type="button" onClick={onClick} disabled={pending}>
         {pending ? "Loading seed…" : "Load seed"}
       </button>
       {result !== null && !result.ok && (
-        <p role="alert">Seed not loaded: {result.errors.join(" ")}</p>
+        <p className="announce" role="alert">
+          Seed not loaded: {result.errors.join(" ")}
+        </p>
       )}
       {result !== null && result.ok && (
-        <p role="status">
+        <p className="announce" role="status">
           Seed loaded — {result.created} created, {result.updated} updated, {result.unchanged}{" "}
           unchanged.
         </p>

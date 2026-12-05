@@ -14,12 +14,14 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <main>
-      <h1>Sign in to ReviewDesk</h1>
-      <p>Enter the operator credentials provisioned for this deployment.</p>
-      <Suspense fallback={null}>
-        <LoginForm />
-      </Suspense>
+    <main id="content" className="login-screen">
+      <div className="login-card">
+        <h1 id="login-title">Sign in to ReviewDesk</h1>
+        <p className="lede">Enter the operator credentials provisioned for this deployment.</p>
+        <Suspense fallback={null}>
+          <LoginForm />
+        </Suspense>
+      </div>
     </main>
   );
 }

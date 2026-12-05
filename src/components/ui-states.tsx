@@ -16,10 +16,10 @@ export function StateBlock({
   children?: ReactNode;
 }) {
   // role=status for neutral states, role=alert for errors (§S4: outcome
-  // announced). min-height reserves space — no layout shift on resolve.
+  // announced). min-block-size in CSS reserves space — no layout shift.
   const role = kind === "error" ? "alert" : "status";
   return (
-    <div role={role} className="state-block" style={{ minHeight: "4.5rem", padding: "0.75rem 0" }}>
+    <div role={role} className="state-block" data-kind={kind}>
       <p>
         <strong>{title}</strong>
       </p>
@@ -72,7 +72,7 @@ export function StatusBadge({
           ? "✎"
           : "•";
   return (
-    <span className="status-badge">
+    <span className="status-badge" data-status={status}>
       <span aria-hidden="true">{symbol}</span> {status}
     </span>
   );

@@ -32,13 +32,18 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
     notFound();
   }
   return (
-    <main>
-      <p>
+    <main id="content">
+      <p className="back-link">
         <Link href="/">← Back to the queue</Link>
       </p>
-      <h1>{state.review.seedReviewId}</h1>
-      <ReplyEditor state={state} />
-      <PostedPanel state={posted} draftVersion={state.latestDraft?.version ?? null} />
+      <header className="page-head">
+        <h1>{state.review.seedReviewId}</h1>
+        <p className="lede">Fill the approved template, edit the reply, then mark it posted.</p>
+      </header>
+      <div className="detail-layout">
+        <ReplyEditor state={state} />
+        <PostedPanel state={posted} draftVersion={state.latestDraft?.version ?? null} />
+      </div>
     </main>
   );
 }

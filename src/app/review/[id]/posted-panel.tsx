@@ -14,9 +14,6 @@ import type { PostedState } from "@/domain/posted/marks";
 
 import { confirmPosted, reversePosted } from "./posted-actions";
 
-const fieldStyle = { display: "block", marginTop: 8 } as const;
-const inputStyle = { width: "100%", marginTop: 4 } as const;
-
 export function PostedPanel({
   state,
   draftVersion,
@@ -38,7 +35,7 @@ export function PostedPanel({
   // No saved reply → no posted action is shown (PILOT_SPEC F4 empty).
   if (state.latestDraftId === null || draftVersion === null) {
     return (
-      <section aria-label="Posted mark">
+      <section className="posted" aria-label="Posted mark">
         <h2>Posted mark</h2>
         <p>Save a reply draft first — there is nothing to mark yet.</p>
       </section>
@@ -92,7 +89,7 @@ export function PostedPanel({
   }
 
   return (
-    <section aria-label="Posted mark">
+    <section className="posted" aria-label="Posted mark">
       <h2>Posted mark</h2>
       {posted ? (
         <p>
@@ -114,7 +111,7 @@ export function PostedPanel({
         </p>
       )}
       {history.length > 0 ? (
-        <ul aria-label="Posted mark history">
+        <ul className="history" aria-label="Posted mark history">
           {history.map((row) => (
             <li key={row.id}>
               {row.status === "posted" ? "Marked as posted" : "Marked as unposted"} —{" "}
@@ -126,60 +123,52 @@ export function PostedPanel({
       ) : null}
       {state.canMark && !posted ? (
         showConfirm ? (
-          <form onSubmit={onConfirm} aria-label="Confirm posted">
+          <form className="confirm-panel" onSubmit={onConfirm} aria-label="Confirm posted">
             <p>
               I confirm that I posted this reply outside the app myself. ReviewDesk records this as
               an operator-confirmed mark; it does not publish anything.
             </p>
-            <label style={fieldStyle}>
-              External reference (optional)
+            <div className="field">
+              <label htmlFor="posted-reference">External reference (optional)</label>
               <input
-                style={inputStyle}
+                id="posted-reference"
                 value={reference}
                 onChange={(event) => setReference(event.target.value)}
                 maxLength={200}
                 disabled={pending}
               />
-            </label>
-            <label style={fieldStyle}>
-              Posted date (optional)
+            </div>
+            <div className="field">
+              <label htmlFor="posted-date">Posted date (optional)</label>
               <input
-                style={inputStyle}
+                id="posted-date"
                 type="date"
                 value={postedAt}
                 onChange={(event) => setPostedAt(event.target.value)}
                 max={new Date().toISOString().slice(0, 10)}
                 disabled={pending}
               />
-            </label>
-            <button
-              type="submit"
-              disabled={pending}
-              style={{ minHeight: 24, minWidth: 24, padding: "8px 16px", marginTop: 8 }}
-            >
-              {pending ? "Confirming…" : "Confirm posted"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowConfirm(false)}
-              disabled={pending}
-              style={{
-                minHeight: 24,
-                minWidth: 24,
-                padding: "8px 16px",
-                marginTop: 8,
-                marginLeft: 8,
-              }}
-            >
-              Cancel
-            </button>
+            </div>
+            <div className="btn-row">
+              <button className="btn btn-primary" type="submit" disabled={pending}>
+                {pending ? "Confirming…" : "Confirm posted"}
+              </button>
+              <button
+                className="btn btn-secondary"
+                type="button"
+                onClick={() => setShowConfirm(false)}
+                disabled={pending}
+              >
+                Cancel
+              </button>
+            </div>
           </form>
         ) : (
           <button
+            className="btn btn-primary"
             type="button"
             onClick={() => setShowConfirm(true)}
             disabled={pending}
-            style={{ minHeight: 24, minWidth: 24, padding: "8px 16px" }}
           >
             Mark as posted
           </button>
@@ -187,46 +176,42 @@ export function PostedPanel({
       ) : null}
       {state.canUnpost && posted ? (
         showUnpost ? (
-          <form onSubmit={onUnpost} aria-label="Reverse posted mark">
-            <label style={fieldStyle}>
-              Reason for unposting (required)
+          <form className="confirm-panel" onSubmit={onUnpost} aria-label="Reverse posted mark">
+            <div className="field">
+              <label htmlFor="unpost-reason">Reason for unposting (required)</label>
               <textarea
-                style={inputStyle}
+                id="unpost-reason"
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
                 maxLength={500}
                 rows={3}
                 disabled={pending}
               />
-            </label>
-            <button
-              type="submit"
-              disabled={pending || reason.trim().length === 0}
-              style={{ minHeight: 24, minWidth: 24, padding: "8px 16px", marginTop: 8 }}
-            >
-              {pending ? "Reversing…" : "Reverse posted mark"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowUnpost(false)}
-              disabled={pending}
-              style={{
-                minHeight: 24,
-                minWidth: 24,
-                padding: "8px 16px",
-                marginTop: 8,
-                marginLeft: 8,
-              }}
-            >
-              Cancel
-            </button>
+            </div>
+            <div className="btn-row">
+              <button
+                className="btn btn-primary"
+                type="submit"
+                disabled={pending || reason.trim().length === 0}
+              >
+                {pending ? "Reversing…" : "Reverse posted mark"}
+              </button>
+              <button
+                className="btn btn-secondary"
+                type="button"
+                onClick={() => setShowUnpost(false)}
+                disabled={pending}
+              >
+                Cancel
+              </button>
+            </div>
           </form>
         ) : (
           <button
+            className="btn btn-secondary"
             type="button"
             onClick={() => setShowUnpost(true)}
             disabled={pending}
-            style={{ minHeight: 24, minWidth: 24, padding: "8px 16px" }}
           >
             Reverse posted mark
           </button>
@@ -237,11 +222,11 @@ export function PostedPanel({
       ) : null}
       {message !== null ? (
         message.kind === "err" ? (
-          <p role="alert" ref={resultRef} tabIndex={-1}>
+          <p className="announce" role="alert" ref={resultRef} tabIndex={-1}>
             {message.text}
           </p>
         ) : (
-          <p role="status" ref={resultRef} tabIndex={-1}>
+          <p className="announce" role="status" ref={resultRef} tabIndex={-1}>
             {message.text}
           </p>
         )

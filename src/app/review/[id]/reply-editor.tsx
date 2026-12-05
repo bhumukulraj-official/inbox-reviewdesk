@@ -13,8 +13,6 @@ import type { EditorState } from "@/domain/reply/draft";
 
 import { fillDraft, saveReply } from "./reply-actions";
 
-const textStyle = { width: "100%", minHeight: 96, marginTop: 8 } as const;
-
 export function ReplyEditor({ state }: { state: EditorState }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -59,52 +57,55 @@ export function ReplyEditor({ state }: { state: EditorState }) {
   }
 
   return (
-    <section aria-label="Reply editor">
+    <section className="editor" aria-label="Reply editor">
       <h2>Reply</h2>
-      <p>
+      <p className="source-banner">
         <strong>Data source:</strong> synthetic — never live Google reviews. Draft text is never
         sent anywhere: ReviewDesk is not connected to Google.
       </p>
-      <section aria-label="Review">
+      <section className="review-sheet" aria-label="Review">
         <h3>Review</h3>
-        <p>
+        <p className="meta-line">
+          <span className="stars" aria-hidden="true">
+            {"★".repeat(state.review.rating)}
+            {"☆".repeat(5 - state.review.rating)}
+          </span>{" "}
           {state.review.rating} of 5 · {state.review.authorLabel}
         </p>
-        <p>{state.review.text}</p>
+        <p className="review-text">{state.review.text}</p>
       </section>
       {draft === null ? (
         state.canFill ? (
-          <button
-            type="button"
-            onClick={onFill}
-            disabled={pending}
-            style={{ minHeight: 24, minWidth: 24, padding: "8px 16px" }}
-          >
-            {pending ? "Filling…" : "Fill from template"}
-          </button>
+          <div className="btn-row">
+            <button className="btn btn-primary" type="button" onClick={onFill} disabled={pending}>
+              {pending ? "Filling…" : "Fill from template"}
+            </button>
+          </div>
         ) : null
       ) : (
         <>
-          <p>
+          <p className="meta-line">
             Version{" "}
             {baseVersion === draft.version ? draft.version : `edited (current v${draft.version})`} ·
             saved {draft.editedBy.slice(0, 8)}…
           </p>
-          <textarea
-            aria-label="Reply text"
-            className="reply-text"
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            disabled={pending || postedLock}
-            rows={5}
-            style={textStyle}
-          />
+          <div className="field">
+            <label htmlFor="reply-text">Reply text</label>
+            <textarea
+              id="reply-text"
+              className="reply-text"
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              disabled={pending || postedLock}
+              rows={5}
+            />
+          </div>
           {state.canSave && !postedLock ? (
             <button
+              className="btn btn-primary"
               type="button"
               onClick={onSave}
               disabled={pending || text.trim().length === 0}
-              style={{ minHeight: 24, minWidth: 24, padding: "8px 16px" }}
             >
               {pending ? "Saving…" : "Save edit"}
             </button>
@@ -112,20 +113,20 @@ export function ReplyEditor({ state }: { state: EditorState }) {
         </>
       )}
       {!state.canSave && draft !== null ? (
-        <p>Workers can fill the draft; only an operator can save edits.</p>
+        <p className="meta-line">Workers can fill the draft; only an operator can save edits.</p>
       ) : null}
       {postedLock ? (
-        <p role="status">
+        <p className="lock-note" role="status">
           Marked as posted — editing is locked until the operator unposts this reply.
         </p>
       ) : null}
       {message !== null ? (
         message.kind === "err" ? (
-          <p role="alert" ref={resultRef} tabIndex={-1}>
+          <p className="announce" role="alert" ref={resultRef} tabIndex={-1}>
             {message.text}
           </p>
         ) : (
-          <p role="status" ref={resultRef} tabIndex={-1}>
+          <p className="announce" role="status" ref={resultRef} tabIndex={-1}>
             {message.text}
           </p>
         )

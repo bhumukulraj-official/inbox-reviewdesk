@@ -39,8 +39,13 @@ export default async function Page({
     ? (params.view[0] ?? "unanswered")
     : (params.view ?? "unanswered");
   return (
-    <main>
-      <h1>Review queue</h1>
+    <main id="content">
+      <header className="page-head">
+        <h1>Review queue</h1>
+        <p className="lede">
+          Unanswered reviews first. Open one to fill a reply and mark it posted.
+        </p>
+      </header>
       <Suspense fallback={<LoadingState label="Loading reviews…" />}>
         <ReviewQueue view={view} />
       </Suspense>
@@ -67,28 +72,25 @@ async function ReviewQueue({ view }: { view: string }) {
 
   const sourceLabel = items[0]?.sourceLabel ?? process.env.SEED_FIXTURE_LABEL ?? "synthetic";
   const locationLabel = items[0]?.locationLabel;
-  const viewLinkStyle = { marginRight: 12 } as const;
 
   return (
     <>
-      <p>
+      <p className="source-banner">
         <strong>Data source: {sourceLabel}.</strong>
         {locationLabel === undefined ? null : ` ${locationLabel}.`} Synthetic or client-approved
         fixture data — never live Google reviews.
       </p>
-      <nav aria-label="Queue view">
-        <Link
-          href="/"
-          aria-current={view === "unanswered" ? "page" : undefined}
-          style={viewLinkStyle}
-        >
-          Unanswered
-        </Link>
-        <Link href="/?view=all" aria-current={view === "all" ? "page" : undefined}>
-          All history
-        </Link>
-      </nav>
-      {canLoadSeed && <LoadSeedButton />}
+      <div className="toolbar">
+        <nav className="view-switch" aria-label="Queue view">
+          <Link href="/" aria-current={view === "unanswered" ? "page" : undefined}>
+            Unanswered
+          </Link>
+          <Link href="/?view=all" aria-current={view === "all" ? "page" : undefined}>
+            All history
+          </Link>
+        </nav>
+        {canLoadSeed && <LoadSeedButton />}
+      </div>
       {errorMessage !== null ? (
         <ErrorState title={errorMessage}>
           <Link href="/">Back to the unanswered queue</Link>
@@ -109,25 +111,34 @@ async function ReviewQueue({ view }: { view: string }) {
           </EmptyState>
         )
       ) : (
-        <ol>
+        <ol className="queue">
           {items.map((item) => (
-            <li key={item.id}>
-              <p>
-                <strong>Position {item.position}</strong> · Rating: {item.rating} of 5 ·{" "}
-                {item.seedReviewId}
-              </p>
-              <p>
-                Author: {item.authorLabel} · Status: <StatusBadge status={item.statusLabel} /> ·
-                Reviewed:{" "}
-                <time
-                  dateTime={item.reviewedAt.toISOString()}
-                  title={`${item.reviewedAt.toISOString()} (UTC)`}
-                >
-                  {REVIEWED_FORMAT.format(item.reviewedAt)}
-                </time>
-              </p>
+            <li key={item.id} className="queue-card">
+              <div className="queue-meta">
+                <span className="kicker">Position {item.position}</span>
+                <span className="stars" aria-hidden="true">
+                  {"★".repeat(item.rating)}
+                  {"☆".repeat(5 - item.rating)}
+                </span>
+                <span>Rating: {item.rating} of 5</span>
+                <span className="seed-id">{item.seedReviewId}</span>
+              </div>
               <p className="review-text">{item.text}</p>
-              <Link href={`/review/${item.id}`}>Open reply</Link>
+              <div className="card-foot">
+                <p className="meta-line">
+                  Author: {item.authorLabel} · Status: <StatusBadge status={item.statusLabel} /> ·
+                  Reviewed:{" "}
+                  <time
+                    dateTime={item.reviewedAt.toISOString()}
+                    title={`${item.reviewedAt.toISOString()} (UTC)`}
+                  >
+                    {REVIEWED_FORMAT.format(item.reviewedAt)}
+                  </time>
+                </p>
+                <Link className="text-link" href={`/review/${item.id}`}>
+                  Open reply
+                </Link>
+              </div>
             </li>
           ))}
         </ol>

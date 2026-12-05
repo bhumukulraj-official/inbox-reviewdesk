@@ -14,6 +14,7 @@ export function LoginForm() {
   const searchParams = useSearchParams();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -36,26 +37,47 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={onSubmit}>
-      <div>
+    <form onSubmit={onSubmit} aria-labelledby="login-title">
+      <div className="field">
         <label htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" autoComplete="email" required />
-      </div>
-      <div>
-        <label htmlFor="password">Password</label>
         <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="next"
           required
         />
       </div>
-      <button type="submit" disabled={pending}>
+      <div className="field">
+        <label htmlFor="password">Password</label>
+        <div className="password-row">
+          <input
+            id="password"
+            name="password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
+            enterKeyHint="done"
+            required
+          />
+          <button
+            type="button"
+            className="btn btn-secondary"
+            aria-pressed={showPassword}
+            onClick={() => setShowPassword((current) => !current)}
+          >
+            {showPassword ? "Hide password" : "Show password"}
+          </button>
+        </div>
+      </div>
+      <button className="btn btn-primary" type="submit" disabled={pending}>
         {pending ? "Signing in…" : "Sign in"}
       </button>
       {/* Errors are announced text, never colour-only (S4). */}
-      <p role="status" aria-live="polite">
+      <p className="announce" role="status" aria-live="polite">
         {error ?? ""}
       </p>
     </form>
